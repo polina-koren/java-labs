@@ -1,81 +1,107 @@
 package org.example.application.service;
 
+import lombok.RequiredArgsConstructor;
 import org.example.domain.car.Car;
+import org.example.domain.exception.EntityNotFoundException;
 import org.example.domain.part.Part;
-import org.example.application.repository.CarRepository;
-import org.example.application.repository.PartRepository;
+import org.example.infrastructure.persistence.entity.CarEntity;
+import org.example.infrastructure.persistence.entity.PartEntity;
+import org.example.infrastructure.persistence.mapper.CarMapper;
+import org.example.infrastructure.persistence.mapper.PartMapper;
+import org.example.infrastructure.persistence.repository.JpaCarRepository;
+import org.example.infrastructure.persistence.repository.JpaPartRepository;
+import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
+@Service
+@RequiredArgsConstructor
 public class InventoryService {
 
-    private final CarRepository carRepository;
-    private final PartRepository partRepository;
+    private final JpaCarRepository carRepository;
 
-    public InventoryService(
-            CarRepository carRepository,
-            PartRepository partRepository
-    ) {
-        this.carRepository = carRepository;
-        this.partRepository = partRepository;
-    }
+    private final JpaPartRepository partRepository;
+
+    private final CarMapper carMapper;
+
+    private final PartMapper partMapper;
 
     public Car addCar(Car car) {
+
         if (car == null) {
             throw new IllegalArgumentException("Car cannot be null");
         }
 
-        return carRepository.save(car);
+        CarEntity entity = carMapper.toEntity(car);
+        CarEntity saved = carRepository.save(entity);
+        return carMapper.toDomain(saved);
     }
 
     public Part addPart(Part part) {
+
         if (part == null) {
             throw new IllegalArgumentException("Part cannot be null");
         }
 
-        return partRepository.save(part);
+        PartEntity entity = partMapper.toEntity(part);
+        PartEntity saved = partRepository.save(entity);
+        return partMapper.toDomain(saved);
     }
 
     public List<Car> getAllCars() {
-        return carRepository.findAll();
+
+        return carRepository.findAll()
+                .stream()
+                .map(carMapper::toDomain)
+                .toList();
     }
 
     public List<Part> getAllParts() {
-        return partRepository.findAll();
+
+        return partRepository.findAll()
+                .stream()
+                .map(partMapper::toDomain)
+                .toList();
     }
 
     public Car getCarById(UUID carId) {
+
         return carRepository.findById(carId)
-                .orElseThrow(() -> new IllegalArgumentException("Car not found"));
+                .map(carMapper::toDomain)
+                .orElseThrow(() -> new EntityNotFoundException("Car not found"));
     }
 
     public Part getPartById(UUID partId) {
+
         return partRepository.findById(partId)
-                .orElseThrow(() -> new IllegalArgumentException("Part not found"));
+                .map(partMapper::toDomain)
+                .orElseThrow(() -> new EntityNotFoundException("Part not found"));
     }
 
     public Car updateCar(Car car) {
+
         if (car == null) {
             throw new IllegalArgumentException("Car cannot be null");
         }
 
-        if (carRepository.findById(car.getId()).isEmpty()) {
-            throw new IllegalArgumentException("Car not found");
-        }
+        carRepository.findById(car.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Car not found"));
 
-        return carRepository.save(car);
+        CarEntity saved = carRepository.save(carMapper.toEntity(car));
+        return carMapper.toDomain(saved);
     }
 
     public Part updatePart(Part part) {
+
         if (part == null) {
             throw new IllegalArgumentException("Part cannot be null");
         }
 
-        if (partRepository.findById(part.getId()).isEmpty()) {
-            throw new IllegalArgumentException("Part not found");
-        }
+        partRepository.findById(part.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Part not found"));
 
-        return partRepository.save(part);
+        PartEntity saved = partRepository.save(partMapper.toEntity(part));
+        return partMapper.toDomain(saved);
     }
 }

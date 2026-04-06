@@ -4,7 +4,9 @@ import org.example.domain.user.User;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import lombok.Getter;
 
+@Getter
 public abstract class Order {
 
     private final UUID id;
@@ -28,22 +30,6 @@ public abstract class Order {
         this.id = id;
         this.client = client;
         this.createdAt = LocalDateTime.now();
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public User getClient() {
-        return client;
-    }
-
-    public User getManager() {
-        return manager;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
     }
 
     public void assignManager(User manager) {

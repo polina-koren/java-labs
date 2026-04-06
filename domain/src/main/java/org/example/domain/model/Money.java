@@ -3,20 +3,22 @@ package org.example.domain.model;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
+import lombok.Getter;
 
+@Getter
 public final class Money {
     private final BigDecimal amount;
 
     public Money (BigDecimal amount) {
+        if (amount == null) {
+            throw new IllegalArgumentException("Amount cannot be null");
+        }
+
         this.amount = amount.setScale(2, RoundingMode.HALF_UP);
     }
 
     public static Money of(double value) {
         return new Money(BigDecimal.valueOf(value));
-    }
-
-    public BigDecimal getAmount() {
-        return this.amount;
     }
 
     public Money add(Money other) {

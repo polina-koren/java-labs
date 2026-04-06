@@ -2,22 +2,24 @@ package org.example.domain.part;
 
 import org.example.domain.car.CarModel;
 
-import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import lombok.Getter;
+import org.example.domain.model.Money;
 
+@Getter
 public class Part {
 
     private final UUID id;
 
     private final String name;
 
-    private BigDecimal price;
+    private Money price;
 
     private final Set<CarModel> compatibleModels = new HashSet<>();
 
-    public Part(UUID id, String name, BigDecimal price) {
+    public Part(UUID id, String name, Money price) {
 
         if (id == null) {
             throw new IllegalArgumentException("Part id cannot be null");
@@ -27,7 +29,7 @@ public class Part {
             throw new IllegalArgumentException("Part name cannot be empty");
         }
 
-        if (price == null || price.compareTo(BigDecimal.ZERO) < 0) {
+        if (price == null) {
             throw new IllegalArgumentException("Invalid part price");
         }
 
@@ -36,20 +38,8 @@ public class Part {
         this.price = price;
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public BigDecimal getPrice() {
-        return price;
-    }
-
     public Set<CarModel> getCompatibleModels() {
-        return compatibleModels;
+        return Set.copyOf(compatibleModels);
     }
 
     public void addCompatibleModel(CarModel model) {
@@ -62,12 +52,16 @@ public class Part {
     }
 
     public void removeCompatibleModel(CarModel model) {
+        if (model == null) {
+            throw new IllegalArgumentException("Model cannot be null");
+        }
+
         compatibleModels.remove(model);
     }
 
-    public void updatePrice(BigDecimal newPrice) {
+    public void updatePrice(Money newPrice) {
 
-        if (newPrice == null || newPrice.compareTo(BigDecimal.ZERO) < 0) {
+        if (newPrice == null) {
             throw new IllegalArgumentException("Invalid price");
         }
 

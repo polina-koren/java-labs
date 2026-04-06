@@ -7,7 +7,6 @@ import org.example.domain.exception.IncompatibleComponentException;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 

@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-config-model-options
+      author: you
+      changes:
+        - createTable:
+            tableName: car_configuration_model_options
+            columns:
+              - column:
+                  name: configuration_model_id
+                  type: UUID
+
+              - column:
+                  name: component_option_id
+                  type: UUID
+
+        - addForeignKeyConstraint:
+            baseTableName: car_configuration_model_options
+            baseColumnNames: configuration_model_id
+            referencedTableName: car_configuration_models
+            referencedColumnNames: id
+            constraintName: fk_config_model_options_model
+
+        - addForeignKeyConstraint:
+            baseTableName: car_configuration_model_options
+            baseColumnNames: component_option_id
+            referencedTableName: component_options
+            referencedColumnNames: id
+            constraintName: fk_config_model_options_option

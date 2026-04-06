@@ -1,0 +1,11 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: cars-db
+    restart: always
+    environment:
+      POSTGRES_DB: cars
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"

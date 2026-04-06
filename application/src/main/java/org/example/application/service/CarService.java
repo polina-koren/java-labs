@@ -1,94 +1,82 @@
 package org.example.application.service;
 
+import lombok.RequiredArgsConstructor;
 import org.example.contracts.car.CarFilter;
 import org.example.domain.car.Car;
+import org.example.domain.car.CarModel;
 import org.example.domain.exception.EntityNotFoundException;
-import org.example.application.repository.CarRepository;
+import org.example.infrastructure.persistence.entity.CarEntity;
+import org.example.infrastructure.persistence.mapper.CarMapper;
+import org.example.infrastructure.persistence.mapper.CarModelMapper;
+import org.example.infrastructure.persistence.repository.JpaCarModelRepository;
+import org.example.infrastructure.persistence.repository.JpaCarRepository;
+import org.example.infrastructure.persistence.specification.CarSpecification;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Predicate;
 
+@Service
+@RequiredArgsConstructor
 public class CarService {
 
-    private final CarRepository carRepository;
+    private final JpaCarRepository carRepository;
 
-    public CarService(CarRepository carRepository) {
-        this.carRepository = carRepository;
-    }
+    private final JpaCarModelRepository carModelRepository;
+
+    private final CarMapper carMapper;
+
+    private final CarModelMapper carModelMapper;
 
     public Car getCarById(UUID carId) {
-        return carRepository.findById(carId)
-                .orElseThrow(() -> new EntityNotFoundException("Car not found"));
-    }
+        CarEntity entity = carRepository.findById(carId).orElseThrow(() -> new EntityNotFoundException("Car not found"));
 
-    public List<Car> getAvailableCars() {
-        return carRepository.findAll().stream()
-                .filter(Car::isAvailable)
-                .toList();
+        return carMapper.toDomain(entity);
     }
 
     public List<Car> filterCars(CarFilter filter) {
 
-        List<Predicate<Car>> predicates = new ArrayList<>();
-        predicates.add(Car::isAvailable);
+        Specification<CarEntity> spec = Specification
+                .where(CarSpecification.isAvailable())
+                .and(CarSpecification.hasBrand(filter.getBrand()))
+                .and(CarSpecification.hasModel(filter.getModel()))
+                .and(CarSpecification.hasColor(filter.getColor()))
+                .and(CarSpecification.hasBodyType(filter.getBodyType()))
+                .and(CarSpecification.hasFuelType(filter.getFuelType()))
+                .and(CarSpecification.hasTransmissionType(filter.getTransmissionType()))
+                .and(CarSpecification.hasDriveType(filter.getDriveType()))
+                .and(CarSpecification.minPower(filter.getMinPower()))
+                .and(CarSpecification.maxPower(filter.getMaxPower()))
+                .and(CarSpecification.minEngineVolume(filter.getMinEngineVolume()))
+                .and(CarSpecification.maxEngineVolume(filter.getMaxEngineVolume()))
+                .and(CarSpecification.minPrice(filter.getMinPrice()))
+                .and(CarSpecification.maxPrice(filter.getMaxPrice()))
+                .and(CarSpecification.hasPart(filter.getPartId()));
 
-        if (filter.getBrand() != null) {
-            predicates.add(car -> car.getModel().getBrand().getName().equalsIgnoreCase(filter.getBrand()));
-        }
-
-        if (filter.getModel() != null) {
-            predicates.add(car -> car.getModel().getName().equalsIgnoreCase(filter.getModel()));
-        }
-
-        if (filter.getColor() != null) {
-            predicates.add(car -> car.getColor().equalsIgnoreCase(filter.getColor()));
-        }
-
-        if (filter.getBodyType() != null) {
-            predicates.add(car -> car.getModel().getBodyType().equalsIgnoreCase(filter.getBodyType()));
-        }
-
-        if (filter.getFuelType() != null) {
-            predicates.add(car -> car.getModel().getFuelType().equalsIgnoreCase(filter.getFuelType()));
-        }
-
-        if (filter.getTransmissionType() != null) {
-            predicates.add(car -> car.getModel().getTransmissionType().equalsIgnoreCase(filter.getTransmissionType()));
-        }
-
-        if (filter.getDriveType() != null) {
-            predicates.add(car -> car.getModel().getDriveType().equalsIgnoreCase(filter.getDriveType()));
-        }
-
-        if (filter.getMinPower() != null) {
-            predicates.add(car -> car.getModel().getEnginePower() >= filter.getMinPower());
-        }
-
-        if (filter.getMaxPower() != null) {
-            predicates.add(car -> car.getModel().getEnginePower() <= filter.getMaxPower());
-        }
-
-        if (filter.getMinEngineVolume() != null) {
-            predicates.add(car -> car.getModel().getEngineVolume() >= filter.getMinEngineVolume());
-        }
-
-        if (filter.getMaxEngineVolume() != null) {
-            predicates.add(car -> car.getModel().getEngineVolume() <= filter.getMaxEngineVolume());
-        }
-
-        if (filter.getMinPrice() != null) {
-            predicates.add(car -> car.getModel().getBasePrice().compareTo(filter.getMinPrice()) >= 0);
-        }
-
-        if (filter.getMaxPrice() != null) {
-            predicates.add(car -> car.getModel().getBasePrice().compareTo(filter.getMaxPrice()) <= 0);
-        }
-
-        return carRepository.findAll()
+        return carRepository.findAll(spec)
                 .stream()
-                .filter(car -> predicates.stream().allMatch(p -> p.test(car)))
+                .map(carMapper::toDomain)
                 .toList();
+    }
+
+    public Car add(UUID carModelId, String color) {
+
+        CarModel model = carModelRepository.findById(carModelId)
+                .map(carModelMapper::toDomain)
+                .orElseThrow(() -> new EntityNotFoundException("Car model not found"));
+
+        Car car = new Car(
+                UUID.randomUUID(),
+                model,
+                color,
+                true,
+                false
+        );
+
+        CarEntity entity = carMapper.toEntity(car);
+        CarEntity saved = carRepository.save(entity);
+
+        return carMapper.toDomain(saved);
     }
 }
