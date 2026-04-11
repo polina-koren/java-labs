@@ -5,7 +5,9 @@ import org.example.domain.user.User;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
+import lombok.Getter;
 
+@Getter
 public class TestDriveRequest {
 
     private final UUID id;
@@ -47,23 +49,15 @@ public class TestDriveRequest {
         this.createdAt = LocalDateTime.now();
     }
 
-    public UUID getId() {
-        return id;
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof TestDriveRequest that)) return false;
+        return id.equals(that.id);
     }
 
-    public User getClient() {
-        return client;
-    }
-
-    public Car getCar() {
-        return car;
-    }
-
-    public LocalDateTime getRequestedDateTime() {
-        return requestedDateTime;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
+    @Override
+    public int hashCode() {
+        return id.hashCode();
     }
 }

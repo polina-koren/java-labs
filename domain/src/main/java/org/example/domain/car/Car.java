@@ -1,7 +1,9 @@
 package org.example.domain.car;
 
 import java.util.UUID;
+import lombok.Getter;
 
+@Getter
 public class Car {
 
     private final UUID id;
@@ -41,31 +43,19 @@ public class Car {
         this.availableForTestDrive = availableForTestDrive;
     }
 
-    public UUID getId() {
-        return id;
+    public void makeAvailable() {
+        this.available = true;
     }
 
-    public CarModel getModel() {
-        return model;
+    public void makeUnavailable() {
+        this.available = false;
     }
 
-    public String getColor() {
-        return color;
+    public void enableTestDrive() {
+        this.availableForTestDrive = true;
     }
 
-    public boolean isAvailable() {
-        return available;
-    }
-
-    public boolean isAvailableForTestDrive() {
-        return availableForTestDrive;
-    }
-
-    public void setAvailable(boolean available) {
-        this.available = available;
-    }
-
-    public void setAvailableForTestDrive(boolean availableForTestDrive) {
-        this.availableForTestDrive = availableForTestDrive;
+    public void disableTestDrive() {
+        this.availableForTestDrive = false;
     }
 }

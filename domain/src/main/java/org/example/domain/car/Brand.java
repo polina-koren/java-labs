@@ -1,7 +1,9 @@
 package org.example.domain.car;
 
 import java.util.UUID;
+import lombok.Getter;
 
+@Getter
 public class Brand {
 
     private final UUID id;
@@ -19,14 +21,6 @@ public class Brand {
 
         this.id = id;
         this.name = name;
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
     }
 
     @Override

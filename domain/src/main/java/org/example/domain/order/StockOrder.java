@@ -4,7 +4,9 @@ import org.example.domain.car.Car;
 import org.example.domain.user.User;
 
 import java.util.UUID;
+import lombok.Getter;
 
+@Getter
 public class StockOrder extends Order {
 
     private final Car car;
@@ -19,14 +21,6 @@ public class StockOrder extends Order {
 
         this.car = car;
         this.status = StockOrderStatus.CREATED;
-    }
-
-    public Car getCar() {
-        return car;
-    }
-
-    public StockOrderStatus getStatus() {
-        return status;
     }
 
     @Override

@@ -1,0 +1,64 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-test-drive
+      author: you
+      changes:
+        - createTable:
+            tableName: test_drive_requests
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+
+              - column:
+                  name: client_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: car_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: requested_date_time
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: removed
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: test_drive_requests
+            baseColumnNames: client_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_test_drive_client
+
+        - addForeignKeyConstraint:
+            baseTableName: test_drive_requests
+            baseColumnNames: car_id
+            referencedTableName: cars
+            referencedColumnNames: id
+            constraintName: fk_test_drive_car

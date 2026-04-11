@@ -1,7 +1,9 @@
 package org.example.domain.user;
 
 import java.util.UUID;
+import lombok.Getter;
 
+@Getter
 public class User {
 
     private final UUID id;
@@ -26,18 +28,6 @@ public class User {
         this.role = role;
     }
 
-    public UUID getId() {
-        return id;
-    }
-
-    public String getFullName() {
-        return fullName;
-    }
-
-    public UserRole getRole() {
-        return role;
-    }
-
     public boolean isClient() {
         return role == UserRole.CLIENT;
     }
@@ -52,5 +42,17 @@ public class User {
 
     public boolean isWarehouseAdministrator() {
         return role == UserRole.WAREHOUSE_ADMINISTRATOR;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof User user)) return false;
+        return id.equals(user.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id.hashCode();
     }
 }

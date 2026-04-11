@@ -1,0 +1,75 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-component-options
+      author: you
+      changes:
+        - createTable:
+            tableName: component_options
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+
+              - column:
+                  name: type
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: price_delta
+                  type: DECIMAL
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: removed
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: component_option_compatible_models
+            columns:
+              - column:
+                  name: component_option_id
+                  type: UUID
+
+              - column:
+                  name: car_model_id
+                  type: UUID
+
+        - addForeignKeyConstraint:
+            baseTableName: component_option_compatible_models
+            baseColumnNames: component_option_id
+            referencedTableName: component_options
+            referencedColumnNames: id
+            constraintName: fk_component_option_model_option
+
+        - addForeignKeyConstraint:
+            baseTableName: component_option_compatible_models
+            baseColumnNames: car_model_id
+            referencedTableName: car_models
+            referencedColumnNames: id
+            constraintName: fk_component_option_model_car

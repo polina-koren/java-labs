@@ -7,7 +7,9 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import lombok.Getter;
 
+@Getter
 public class ComponentOption {
 
     private final ComponentType type;
@@ -33,22 +35,6 @@ public class ComponentOption {
         this.name = name;
         this.priceDelta = priceDelta;
         this.compatibleModelIds = new HashSet<>(compatibleModelIds);
-    }
-
-    public ComponentType getType() {
-        return type;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public Money getPriceDelta() {
-        return priceDelta;
-    }
-
-    public Set<UUID> getCompatibleModelIds() {
-        return Set.copyOf(compatibleModelIds);
     }
 
     public boolean isCompatibleWith(CarModel model) {

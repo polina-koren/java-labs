@@ -5,7 +5,6 @@ import org.example.domain.exception.IncompatibleComponentException;
 
 import java.util.Collections;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.Map;
 
 public class CarConfiguration {

@@ -2,7 +2,9 @@ package org.example.domain.car;
 
 import java.math.BigDecimal;
 import java.util.UUID;
+import lombok.Getter;
 
+@Getter
 public class CarModel {
 
     private final UUID id;
@@ -64,46 +66,6 @@ public class CarModel {
         this.transmissionType = transmissionType;
         this.driveType = driveType;
         this.basePrice = basePrice;
-    }
-
-    public UUID getId() {
-        return id;
-    }
-
-    public Brand getBrand() {
-        return brand;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public String getBodyType() {
-        return bodyType;
-    }
-
-    public String getFuelType() {
-        return fuelType;
-    }
-
-    public int getEnginePower() {
-        return enginePower;
-    }
-
-    public double getEngineVolume() {
-        return engineVolume;
-    }
-
-    public String getTransmissionType() {
-        return transmissionType;
-    }
-
-    public String getDriveType() {
-        return driveType;
-    }
-
-    public BigDecimal getBasePrice() {
-        return basePrice;
     }
 
     @Override

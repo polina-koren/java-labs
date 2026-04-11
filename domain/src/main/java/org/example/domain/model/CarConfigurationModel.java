@@ -4,8 +4,6 @@ import org.example.domain.car.CarModel;
 import org.example.domain.exception.DomainValidationException;
 
 import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 
 public class CarConfigurationModel {
