@@ -10,6 +10,8 @@ import org.example.domain.car.Car;
 import org.example.domain.part.Part;
 import org.example.presentation.dto.*;
 import org.example.presentation.mapper.CarDtoMapper;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,11 +30,11 @@ public class InventoryController {
     @GetMapping("/cars")
     @Operation(summary = "Получить все машины")
     @ApiResponse(responseCode = "200", description = "Список машин")
-    public List<CarResponseDto> getAllCars() {
-        return inventoryService.getAllCars()
+    public ResponseEntity<List<CarResponseDto>> getAllCars() {
+        return new ResponseEntity<>(inventoryService.getAllCars()
                 .stream()
                 .map(carMapper::toDto)
-                .toList();
+                .toList(), HttpStatus.OK);
     }
 
     @GetMapping("/cars/{id}")
@@ -41,17 +43,17 @@ public class InventoryController {
             @ApiResponse(responseCode = "200", description = "Машина найдена"),
             @ApiResponse(responseCode = "404", description = "Машина не найдена")
     })
-    public CarResponseDto getCar(@PathVariable UUID id) {
-        return carMapper.toDto(inventoryService.getCarById(id));
+    public ResponseEntity<CarResponseDto> getCar(@PathVariable UUID id) {
+        return new ResponseEntity<>(carMapper.toDto(inventoryService.getCarById(id)), HttpStatus.OK);
     }
 
     @PostMapping("/cars")
     @Operation(summary = "Добавить машину на склад")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Машина добавлена"),
+            @ApiResponse(responseCode = "201", description = "Машина добавлена"),
             @ApiResponse(responseCode = "400", description = "Ошибка данных")
     })
-    public CarResponseDto addCar(@RequestBody InventoryCarCreateRequestDto dto) {
+    public ResponseEntity<CarResponseDto> addCar(@RequestBody InventoryCarCreateRequestDto dto) {
 
         Car car = new Car(
                 UUID.randomUUID(),
@@ -61,37 +63,41 @@ public class InventoryController {
                 false
         );
 
-        return carMapper.toDto(inventoryService.addCar(car));
+        return new ResponseEntity<>(carMapper.toDto(inventoryService.addCar(car)), HttpStatus.CREATED);
     }
 
     @PutMapping("/cars")
     @Operation(summary = "Обновить машину")
-    public CarResponseDto updateCar(@RequestBody Car car) {
-        return carMapper.toDto(inventoryService.updateCar(car));
+    public ResponseEntity<CarResponseDto> updateCar(@RequestBody Car car) {
+        return new ResponseEntity<>(carMapper.toDto(inventoryService.updateCar(car)), HttpStatus.OK);
     }
 
     @GetMapping("/parts")
     @Operation(summary = "Получить все запчасти")
     @ApiResponse(responseCode = "200", description = "Список запчастей")
-    public List<Part> getAllParts() {
-        return inventoryService.getAllParts();
+    public ResponseEntity<List<Part>> getAllParts() {
+
+        return new ResponseEntity<>(inventoryService.getAllParts(), HttpStatus.OK);
     }
 
     @GetMapping("/parts/{id}")
     @Operation(summary = "Получить запчасть по id")
-    public Part getPart(@PathVariable UUID id) {
-        return inventoryService.getPartById(id);
+    public ResponseEntity<Part> getPart(@PathVariable UUID id) {
+
+        return new ResponseEntity<>(inventoryService.getPartById(id), HttpStatus.OK);
     }
 
     @PostMapping("/parts")
     @Operation(summary = "Добавить запчасть")
-    public Part addPart(@RequestBody Part part) {
-        return inventoryService.addPart(part);
+    public ResponseEntity<Part> addPart(@RequestBody Part part) {
+
+        return new ResponseEntity<>(inventoryService.addPart(part), HttpStatus.CREATED);
     }
 
     @PutMapping("/parts")
     @Operation(summary = "Обновить запчасть")
-    public Part updatePart(@RequestBody Part part) {
-        return inventoryService.updatePart(part);
+    public ResponseEntity<Part> updatePart(@RequestBody Part part) {
+
+        return new ResponseEntity<>(inventoryService.updatePart(part), HttpStatus.OK);
     }
 }

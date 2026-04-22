@@ -21,7 +21,7 @@ public class GlobalExceptionHandler {
     public Map<String, Object> handleNotFound(EntityNotFoundException ex) {
         return Map.of(
                 "timestamp", Instant.now(),
-                "status", 404,
+                "status", HttpStatus.NOT_FOUND.value(),
                 "error", "Not Found",
                 "message", ex.getMessage()
         );
@@ -37,7 +37,7 @@ public class GlobalExceptionHandler {
     public Map<String, Object> handleBadRequest(RuntimeException ex) {
         return Map.of(
                 "timestamp", Instant.now(),
-                "status", 400,
+                "status", HttpStatus.BAD_REQUEST.value(),
                 "error", "Bad Request",
                 "message", ex.getMessage()
         );
@@ -48,7 +48,7 @@ public class GlobalExceptionHandler {
     public Map<String, Object> handleOther(Exception ex) {
         return Map.of(
                 "timestamp", Instant.now(),
-                "status", 500,
+                "status", HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 "error", "Internal Server Error",
                 "message", ex.getMessage()
         );
