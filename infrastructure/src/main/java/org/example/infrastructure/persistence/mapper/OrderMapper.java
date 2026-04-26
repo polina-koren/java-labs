@@ -7,7 +7,6 @@ import org.example.domain.model.CarConfigurationModel;
 import org.example.domain.model.ComponentOption;
 import org.example.domain.model.Money;
 import org.example.domain.order.*;
-import org.example.domain.user.User;
 import org.example.infrastructure.persistence.entity.*;
 import org.example.infrastructure.persistence.repository.JpaCarConfigurationModelReporitory;
 import org.example.infrastructure.persistence.repository.JpaComponentOptionRepository;
@@ -20,8 +19,6 @@ import java.util.stream.Collectors;
 @Component
 @RequiredArgsConstructor
 public class OrderMapper {
-
-    private final UserMapper userMapper;
 
     private final CarMapper carMapper;
 
@@ -56,15 +53,12 @@ public class OrderMapper {
     }
 
     private StockOrderEntity toStockOrderEntity(StockOrder order) {
+
         StockOrderEntity entity = new StockOrderEntity();
 
         entity.setId(order.getId());
-        entity.setClient(userMapper.toEntity(order.getClient()));
-
-        if (order.getManager() != null) {
-            entity.setManager(userMapper.toEntity(order.getManager()));
-        }
-
+        entity.setOwnerId(order.getOwnerId());
+        entity.setManagerId(order.getManagerId());
         entity.setCar(carMapper.toEntity(order.getCar()));
         entity.setStatus(order.getStatus());
 
@@ -72,14 +66,12 @@ public class OrderMapper {
     }
 
     private CustomOrderEntity toCustomOrderEntity(CustomOrder order) {
+
         CustomOrderEntity entity = new CustomOrderEntity();
 
         entity.setId(order.getId());
-        entity.setClient(userMapper.toEntity(order.getClient()));
-
-        if (order.getManager() != null) {
-            entity.setManager(userMapper.toEntity(order.getManager()));
-        }
+        entity.setOwnerId(order.getOwnerId());
+        entity.setManagerId(order.getManagerId());
 
         CarConfiguration configuration = order.getConfiguration();
         CarConfigurationModel model = configuration.getConfigurationModel();
@@ -103,13 +95,17 @@ public class OrderMapper {
     }
 
     private StockOrder toStockOrderDomain(StockOrderEntity entity) {
-        User client = userMapper.toDomain(entity.getClient());
+
         Car car = carMapper.toDomain(entity.getCar());
 
-        StockOrder order = new StockOrder(entity.getId(), client, car);
+        StockOrder order = new StockOrder(
+                entity.getId(),
+                entity.getOwnerId(),
+                car
+        );
 
-        if (entity.getManager() != null) {
-            order.assignManager(userMapper.toDomain(entity.getManager()));
+        if (entity.getManagerId() != null && !entity.getManagerId().isBlank()) {
+            order.assignManager(entity.getManagerId());
         }
 
         restoreStockOrderStatus(order, entity.getStatus());
@@ -118,14 +114,17 @@ public class OrderMapper {
     }
 
     private CustomOrder toCustomOrderDomain(CustomOrderEntity entity) {
-        User client = userMapper.toDomain(entity.getClient());
 
         CarConfiguration configuration = toConfiguration(entity);
 
-        CustomOrder order = new CustomOrder(entity.getId(), client, configuration);
+        CustomOrder order = new CustomOrder(
+                entity.getId(),
+                entity.getOwnerId(),
+                configuration
+        );
 
-        if (entity.getManager() != null) {
-            order.assignManager(userMapper.toDomain(entity.getManager()));
+        if (entity.getManagerId() != null && !entity.getManagerId().isBlank()) {
+            order.assignManager(entity.getManagerId());
         }
 
         restoreCustomOrderStatus(order, entity.getStatus());

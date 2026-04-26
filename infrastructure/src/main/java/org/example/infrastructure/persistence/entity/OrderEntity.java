@@ -11,11 +11,9 @@ import lombok.Setter;
 @Setter
 public abstract class OrderEntity extends BaseEntity {
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "client_id", nullable = false)
-    private UserEntity client;
+    @Column(name = "owner_id", nullable = false, length = 255)
+    private String ownerId;
 
-    @ManyToOne
-    @JoinColumn(name = "manager_id")
-    private UserEntity manager;
+    @Column(name = "manager_id", length = 255)
+    private String managerId;
 }

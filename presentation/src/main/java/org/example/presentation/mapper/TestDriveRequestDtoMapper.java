@@ -11,7 +11,7 @@ public class TestDriveRequestDtoMapper {
 
         return new TestDriveRequestResponseDto(
                 request.getId(),
-                request.getClient().getId(),
+                request.getOwnerId(),
                 request.getCar().getId(),
                 request.getRequestedDateTime()
         );

@@ -12,6 +12,7 @@ import org.example.presentation.dto.*;
 import org.example.presentation.mapper.CarDtoMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +28,7 @@ public class InventoryController {
 
     private final CarDtoMapper carMapper;
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'WAREHOUSE_ADMIN', 'ADMIN')")
     @GetMapping("/cars")
     @Operation(summary = "Получить все машины")
     @ApiResponse(responseCode = "200", description = "Список машин")
@@ -37,6 +39,7 @@ public class InventoryController {
                 .toList(), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'WAREHOUSE_ADMIN', 'ADMIN')")
     @GetMapping("/cars/{id}")
     @Operation(summary = "Получить машину по id")
     @ApiResponses({
@@ -47,6 +50,7 @@ public class InventoryController {
         return new ResponseEntity<>(carMapper.toDto(inventoryService.getCarById(id)), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @PostMapping("/cars")
     @Operation(summary = "Добавить машину на склад")
     @ApiResponses({
@@ -66,12 +70,14 @@ public class InventoryController {
         return new ResponseEntity<>(carMapper.toDto(inventoryService.addCar(car)), HttpStatus.CREATED);
     }
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @PutMapping("/cars")
     @Operation(summary = "Обновить машину")
     public ResponseEntity<CarResponseDto> updateCar(@RequestBody Car car) {
         return new ResponseEntity<>(carMapper.toDto(inventoryService.updateCar(car)), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @GetMapping("/parts")
     @Operation(summary = "Получить все запчасти")
     @ApiResponse(responseCode = "200", description = "Список запчастей")
@@ -80,6 +86,7 @@ public class InventoryController {
         return new ResponseEntity<>(inventoryService.getAllParts(), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @GetMapping("/parts/{id}")
     @Operation(summary = "Получить запчасть по id")
     public ResponseEntity<Part> getPart(@PathVariable UUID id) {
@@ -87,6 +94,7 @@ public class InventoryController {
         return new ResponseEntity<>(inventoryService.getPartById(id), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @PostMapping("/parts")
     @Operation(summary = "Добавить запчасть")
     public ResponseEntity<Part> addPart(@RequestBody Part part) {
@@ -94,6 +102,7 @@ public class InventoryController {
         return new ResponseEntity<>(inventoryService.addPart(part), HttpStatus.CREATED);
     }
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @PutMapping("/parts")
     @Operation(summary = "Обновить запчасть")
     public ResponseEntity<Part> updatePart(@RequestBody Part part) {

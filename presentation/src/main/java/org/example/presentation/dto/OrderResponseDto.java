@@ -13,8 +13,8 @@ public class OrderResponseDto {
     private UUID id;
     private String type;
 
-    private UUID clientId;
-    private UUID managerId;
+    private String ownerId;
+    private String managerId;
 
     private UUID carId;
     private String configurationName;

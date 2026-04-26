@@ -13,11 +13,13 @@ import org.example.presentation.dto.CarResponseDto;
 import org.example.presentation.mapper.CarDtoMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
 
+@PreAuthorize("hasRole('ADMIN')")
 @RestController
 @RequestMapping("/api/system-administrator")
 @RequiredArgsConstructor
@@ -27,34 +29,6 @@ public class SystemAdministratorController {
     private final SystemAdministratorService adminService;
 
     private final CarDtoMapper carMapper;
-
-    @GetMapping("/users")
-    @Operation(summary = "Получить всех пользователей")
-    @ApiResponse(responseCode = "200", description = "Список пользователей")
-    public ResponseEntity<List<?>> getAllUsers() {
-
-        return new ResponseEntity<>(adminService.getAllUsers(), HttpStatus.OK);
-    }
-
-    @PostMapping("/users")
-    @Operation(summary = "Создать пользователя")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Пользователь создан"),
-            @ApiResponse(responseCode = "400", description = "Ошибка данных")
-    })
-    public ResponseEntity<Void> saveUser(@RequestBody Object user) {
-
-        adminService.saveUser((org.example.domain.user.User) user);
-        return new ResponseEntity<>(HttpStatus.CREATED);
-    }
-
-    @DeleteMapping("/users/{id}")
-    @Operation(summary = "Удалить пользователя")
-    public ResponseEntity<Void> deleteUser(@PathVariable UUID id) {
-
-        adminService.deleteUser(id);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-    }
 
     @GetMapping("/cars")
     @Operation(summary = "Получить все машины")

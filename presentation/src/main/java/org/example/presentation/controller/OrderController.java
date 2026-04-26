@@ -7,13 +7,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.example.application.service.OrderService;
 import org.example.domain.order.Order;
-import org.example.domain.user.User;
-import org.example.domain.user.UserRole;
 import org.example.presentation.dto.OrderCreateRequestDto;
 import org.example.presentation.dto.OrderResponseDto;
 import org.example.presentation.mapper.OrderDtoMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +27,7 @@ public class OrderController {
     private final OrderService orderService;
     private final OrderDtoMapper orderDtoMapper;
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @PostMapping
     @Operation(summary = "Создать заказ", description = "Создание заказа типа STOCK или CUSTOM")
     @ApiResponses({
@@ -36,21 +36,15 @@ public class OrderController {
     })
     public ResponseEntity<OrderResponseDto> createOrder(@RequestBody OrderCreateRequestDto dto) {
 
-        User client = new User(
-                dto.getClientId(),
-                "test-user",
-                UserRole.CLIENT
-        );
-
         Order order;
 
         if ("STOCK".equalsIgnoreCase(dto.getType())) {
 
-            order = orderService.createStockOrder(client, dto.getCarId());
+            order = orderService.createStockOrder(dto.getCarId());
 
         } else if ("CUSTOM".equalsIgnoreCase(dto.getType())) {
 
-            order = orderService.createCustomOrder(client, dto.getConfigurationModelId());
+            order = orderService.createCustomOrder(dto.getConfigurationModelId());
 
         } else {
             throw new IllegalArgumentException("Unknown order type");
@@ -59,6 +53,7 @@ public class OrderController {
         return new ResponseEntity<>(orderDtoMapper.toDto(order), HttpStatus.CREATED);
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'MANAGER', 'ADMIN')")
     @GetMapping
     @Operation(summary = "Получить список заказов")
     @ApiResponse(responseCode = "200", description = "Список заказов")
@@ -70,6 +65,7 @@ public class OrderController {
                 .toList(), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN') or @currentUserService.getCurrentUserId() == @orderService.getOwnerId(#id)")
     @GetMapping("/{id}")
     @Operation(summary = "Получить заказ по id")
     @ApiResponses({
@@ -78,14 +74,13 @@ public class OrderController {
     })
     public ResponseEntity<OrderResponseDto> getOrderById(@PathVariable UUID id) {
 
-        return new ResponseEntity<>(orderDtoMapper.toDto(
-                orderService.getAllOrders().stream()
-                        .filter(o -> o.getId().equals(id))
-                        .findFirst()
-                        .orElseThrow()
-        ), HttpStatus.OK);
+        return new ResponseEntity<>(
+                orderDtoMapper.toDto(orderService.getOrderById(id)),
+                HttpStatus.OK
+        );
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/{orderId}/assign-manager/{managerId}")
     @Operation(summary = "Назначить менеджера на заказ")
     @ApiResponses({
@@ -93,19 +88,13 @@ public class OrderController {
             @ApiResponse(responseCode = "404", description = "Заказ или менеджер не найден"),
             @ApiResponse(responseCode = "400", description = "Некорректный переход состояния")
     })
-    public ResponseEntity<Void> assignManager(@PathVariable UUID orderId,
-                              @PathVariable UUID managerId) {
+    public ResponseEntity<Void> assignManager(@PathVariable UUID orderId, @PathVariable String managerId) {
 
-        User manager = new User(
-                managerId,
-                "manager-user",
-                UserRole.MANAGER
-        );
-
-        orderService.assignManager(orderId, manager);
+        orderService.assignManager(orderId, managerId);
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
+    @PreAuthorize("hasRole('ADMIN') or @currentUserService.getCurrentUserId() == @orderService.getOwnerId(#orderId)")
     @PostMapping("/{orderId}/pay")
     @Operation(summary = "Оплатить заказ")
     @ApiResponses({
@@ -124,6 +113,7 @@ public class OrderController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     @PostMapping("/{orderId}/complete")
     @Operation(summary = "Завершить заказ")
     @ApiResponses({
@@ -142,6 +132,7 @@ public class OrderController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN') or @currentUserService.getCurrentUserId() == @orderService.getOwnerId(#orderId)")
     @PostMapping("/{orderId}/cancel")
     @Operation(summary = "Отменить заказ")
     @ApiResponses({
@@ -160,6 +151,7 @@ public class OrderController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @PostMapping("/{orderId}/stock/ready-for-delivery")
     @Operation(summary = "Пометить stock-заказ как готовый к выдаче")
     @ApiResponses({
@@ -173,6 +165,7 @@ public class OrderController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @PostMapping("/{orderId}/custom/ready-for-delivery")
     @Operation(summary = "Пометить custom-заказ как готовый к выдаче")
     @ApiResponses({
@@ -186,6 +179,7 @@ public class OrderController {
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     @PostMapping("/{orderId}/custom/awaiting-car-delivery")
     @Operation(summary = "Перевести custom-заказ в ожидание доставки авто")
     @ApiResponses({

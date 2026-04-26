@@ -1,7 +1,5 @@
 package org.example.domain.order;
 
-import org.example.domain.user.User;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.Getter;
@@ -11,36 +9,33 @@ public abstract class Order {
 
     private final UUID id;
 
-    private final User client;
+    private final String ownerId;
 
-    private User manager;
+    private String managerId;
 
     private final LocalDateTime createdAt;
 
-    protected Order(UUID id, User client) {
+    protected Order(UUID id, String ownerId) {
 
         if (id == null) {
             throw new IllegalArgumentException("Order id cannot be null");
         }
 
-        if (client == null) {
+        if (ownerId == null) {
             throw new IllegalArgumentException("Client cannot be null");
         }
 
         this.id = id;
-        this.client = client;
+        this.ownerId = ownerId;
         this.createdAt = LocalDateTime.now();
     }
 
-    public void assignManager(User manager) {
-        if (manager == null) {
-            throw new IllegalArgumentException("Manager cannot be null");
+    public void assignManager(String managerId) {
+
+        if (managerId == null || managerId.isBlank()) {
+            throw new IllegalArgumentException("Manager id cannot be empty");
         }
 
-        if (!manager.isManager()) {
-            throw new IllegalArgumentException("User must have manager role");
-        }
-
-        this.manager = manager;
+        this.managerId = managerId;
     }
 }

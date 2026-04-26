@@ -9,8 +9,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class OrderCreateRequestDto {
 
-    private UUID clientId;
-
     private String type;
 
     private UUID carId;

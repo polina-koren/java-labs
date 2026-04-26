@@ -1,7 +1,6 @@
 package org.example.domain.testdrive;
 
 import org.example.domain.car.Car;
-import org.example.domain.user.User;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -12,7 +11,7 @@ public class TestDriveRequest {
 
     private final UUID id;
 
-    private final User client;
+    private final String ownerId;
 
     private final Car car;
 
@@ -20,18 +19,14 @@ public class TestDriveRequest {
 
     private final LocalDateTime createdAt;
 
-    public TestDriveRequest(UUID id, User client, Car car, LocalDateTime requestedDateTime) {
+    public TestDriveRequest(UUID id, String ownerId, Car car, LocalDateTime requestedDateTime) {
 
         if (id == null) {
             throw new IllegalArgumentException("Request id cannot be null");
         }
 
-        if (client == null) {
-            throw new IllegalArgumentException("Client cannot be null");
-        }
-
-        if (!client.isClient()) {
-            throw new IllegalArgumentException("User must have client role");
+        if (ownerId == null | ownerId.isBlank()) {
+            throw new IllegalArgumentException("Owner id cannot be empty");
         }
 
         if (car == null) {
@@ -43,7 +38,7 @@ public class TestDriveRequest {
         }
 
         this.id = id;
-        this.client = client;
+        this.ownerId = ownerId;
         this.car = car;
         this.requestedDateTime = requestedDateTime;
         this.createdAt = LocalDateTime.now();

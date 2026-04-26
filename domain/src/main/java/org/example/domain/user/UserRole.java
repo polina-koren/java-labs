@@ -1,8 +1,8 @@
 package org.example.domain.user;
 
 public enum UserRole {
-    CLIENT,
+    USER,
     MANAGER,
-    SYSTEM_ADMINISTRATOR,
-    WAREHOUSE_ADMINISTRATOR
+    ADMIN,
+    WAREHOUSE_ADMIN
 }

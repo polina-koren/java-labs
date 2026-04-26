@@ -12,9 +12,8 @@ import java.time.LocalDateTime;
 @Setter
 public class TestDriveRequestEntity extends BaseEntity {
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "client_id", nullable = false)
-    private UserEntity client;
+    @Column(name = "owner_id", nullable = false, length = 255)
+    private String ownerId;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "car_id", nullable = false)

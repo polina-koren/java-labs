@@ -11,16 +11,17 @@ databaseChangeLog:
                   type: UUID
                   constraints:
                     primaryKey: true
+                    nullable: false
 
               - column:
-                  name: client_id
-                  type: UUID
+                  name: owner_id
+                  type: VARCHAR(255)
                   constraints:
                     nullable: false
 
               - column:
                   name: manager_id
-                  type: UUID
+                  type: VARCHAR(255)
 
               - column:
                   name: created_at
@@ -41,16 +42,16 @@ databaseChangeLog:
                   constraints:
                     nullable: false
 
-        - addForeignKeyConstraint:
-            baseTableName: orders
-            baseColumnNames: client_id
-            referencedTableName: users
-            referencedColumnNames: id
-            constraintName: fk_orders_client
+        - createIndex:
+            tableName: orders
+            indexName: idx_orders_owner_id
+            columns:
+              - column:
+                  name: owner_id
 
-        - addForeignKeyConstraint:
-            baseTableName: orders
-            baseColumnNames: manager_id
-            referencedTableName: users
-            referencedColumnNames: id
-            constraintName: fk_orders_manager
+        - createIndex:
+            tableName: orders
+            indexName: idx_orders_manager_id
+            columns:
+              - column:
+                  name: manager_id

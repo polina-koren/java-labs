@@ -14,6 +14,7 @@ import org.example.presentation.dto.*;
 import org.example.presentation.mapper.CarConfigurationDtoMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -27,6 +28,7 @@ public class CarConfigurationController {
     private final CarConfigurationService carConfigurationService;
     private final CarConfigurationDtoMapper carConfigurationDtoMapper;
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/models")
     @Operation(summary = "Получить все базовые модели конфигураций")
     @ApiResponse(responseCode = "200", description = "Список моделей конфигураций")
@@ -37,6 +39,7 @@ public class CarConfigurationController {
                 .toList(), HttpStatus.OK);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/models/{name}")
     @Operation(summary = "Получить модель конфигурации по имени автомобиля")
     @ApiResponses({
@@ -47,6 +50,7 @@ public class CarConfigurationController {
         return new ResponseEntity<>(carConfigurationDtoMapper.toDto(carConfigurationService.getModel(name)), HttpStatus.OK);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/calculate-price")
     @Operation(summary = "Посчитать стоимость конфигурации")
     @ApiResponses({

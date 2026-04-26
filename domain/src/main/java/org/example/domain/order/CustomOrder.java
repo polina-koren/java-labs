@@ -1,7 +1,6 @@
 package org.example.domain.order;
 
 import org.example.domain.model.CarConfiguration;
-import org.example.domain.user.User;
 
 import java.util.UUID;
 
@@ -10,8 +9,8 @@ public class CustomOrder extends Order {
     private final CarConfiguration configuration;
     private CustomOrderStatus status;
 
-    public CustomOrder(UUID id, User client, CarConfiguration configuration) {
-        super(id, client);
+    public CustomOrder(UUID id, String ownerId, CarConfiguration configuration) {
+        super(id, ownerId);
 
         if (configuration == null) {
             throw new IllegalArgumentException("Configuration cannot be null");

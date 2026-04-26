@@ -14,6 +14,7 @@ import org.example.presentation.dto.CarResponseDto;
 import org.example.presentation.mapper.CarDtoMapper;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -28,6 +29,7 @@ public class CarController {
     private final CarService carService;
     private final CarDtoMapper carDtoMapper;
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     @Operation(summary = "Получить список автомобилей с фильтрацией")
     @ApiResponse(responseCode = "200", description = "Список автомобилей")
@@ -39,6 +41,7 @@ public class CarController {
                 .toList(), HttpStatus.OK);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Получить автомобиль по id")
     @ApiResponses(value = {
@@ -50,6 +53,7 @@ public class CarController {
         return new ResponseEntity<>(carDtoMapper.toDto(carService.getCarById(id)), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @PostMapping
     @Operation(summary = "Добавить автомобиль на склад")
     @ApiResponses(value = {
@@ -61,7 +65,8 @@ public class CarController {
         return new ResponseEntity<>(carDtoMapper.toDto(carService.add(dto.getCarModelId(), dto.getColor())), HttpStatus.CREATED);
     }
 
-    @GetMapping("/cars/filter")
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/filter")
     @Operation(summary = "Фильтрация автомобилей", description = "Получение списка автомобилей с фильтрацией по бренду, модели, характеристикам двигателя, цене и комплектующим")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Список автомобилей успешно получен"),
