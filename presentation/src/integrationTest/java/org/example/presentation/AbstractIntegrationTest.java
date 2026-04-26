@@ -18,11 +18,6 @@ public abstract class AbstractIntegrationTest {
             .withUsername("test")
             .withPassword("test");
 
-    @BeforeAll
-    void beforeAll() {
-        postgres.start();
-    }
-
     @DynamicPropertySource
     static void configureProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", postgres::getJdbcUrl);
@@ -32,5 +27,7 @@ public abstract class AbstractIntegrationTest {
 
         registry.add("spring.liquibase.enabled", () -> true);
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "none");
+
+        registry.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> "http://localhost/realms/test");
     }
 }
