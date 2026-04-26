@@ -2,6 +2,7 @@ package org.example.application.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.application.security.CurrentUserProvider;
+import org.example.domain.exception.AccessDeniedException;
 import org.example.domain.user.UserRole;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +19,7 @@ public class AuthorizationService {
         String userId = currentUserProvider.getCurrentUserId();
 
         if (userId == null || userId.isBlank()) {
-            throw new IllegalStateException("Access denied");
+            throw new AccessDeniedException("Access denied");
         }
     }
 
@@ -34,7 +35,7 @@ public class AuthorizationService {
                 .anyMatch(currentRoles::contains);
 
         if (!allowed) {
-            throw new IllegalStateException("Access denied");
+            throw new AccessDeniedException("Access denied");
         }
     }
 
@@ -42,7 +43,7 @@ public class AuthorizationService {
         String currentUserId = currentUserProvider.getCurrentUserId();
 
         if (currentUserId == null || !currentUserId.equals(ownerId)) {
-            throw new IllegalStateException("Access denied");
+            throw new AccessDeniedException("Access denied");
         }
     }
 
