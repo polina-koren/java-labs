@@ -10,10 +10,10 @@ repositories {
 }
 
 dependencies {
-    implementation project(':contracts')
-    implementation project(':domain')
-    implementation project(':infrastructure')
-    implementation project(':application')
+    implementation project(':common-contracts')
+    implementation project(':order-domain')
+    implementation project(':order-infrastructure')
+    implementation project(':order-application')
 
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
