@@ -50,13 +50,6 @@ databaseChangeLog:
                   constraints:
                     nullable: false
 
-        - addForeignKeyConstraint:
-            baseTableName: test_drive_requests
-            baseColumnNames: car_id
-            referencedTableName: cars
-            referencedColumnNames: id
-            constraintName: fk_test_drive_car
-
         - createIndex:
             tableName: test_drive_requests
             indexName: idx_test_drive_requests_owner_id

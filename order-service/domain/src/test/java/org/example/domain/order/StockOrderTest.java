@@ -18,7 +18,7 @@ public class StockOrderTest {
         StockOrder order = new StockOrder(
                 UUID.randomUUID(),
                 "user-1",
-                createCar()
+                UUID.randomUUID()
         );
 
         assertThat(order.getStatus()).isEqualTo(StockOrderStatus.CREATED);
@@ -45,7 +45,7 @@ public class StockOrderTest {
         StockOrder order = new StockOrder(
                 UUID.randomUUID(),
                 "user-1",
-                createCar()
+                UUID.randomUUID()
         );
 
         assertThatThrownBy(order::pay)
@@ -58,7 +58,7 @@ public class StockOrderTest {
         StockOrder order = new StockOrder(
                 UUID.randomUUID(),
                 "user-1",
-                createCar()
+                UUID.randomUUID()
         );
 
         order.assignManager("manager-1");

@@ -52,15 +52,6 @@ public class OrderSecurityIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private JpaOrderRepository orderRepository;
 
-    @Autowired
-    private JpaCarRepository carRepository;
-
-    @Autowired
-    private JpaCarModelRepository carModelRepository;
-
-    @Autowired
-    private JpaBrandRepository brandRepository;
-
     private UUID user1OrderId;
     private UUID user2OrderId;
     private UUID paidOrderId;
@@ -68,9 +59,6 @@ public class OrderSecurityIntegrationTest extends AbstractIntegrationTest {
     @BeforeEach
     void setUp() {
         orderRepository.deleteAll();
-        carRepository.deleteAll();
-        carModelRepository.deleteAll();
-        brandRepository.deleteAll();
 
         user1OrderId = createStockOrder(USER_1, StockOrderStatus.CREATED);
         user2OrderId = createStockOrder(USER_2, StockOrderStatus.CREATED);
@@ -144,45 +132,15 @@ public class OrderSecurityIntegrationTest extends AbstractIntegrationTest {
     }
 
     private UUID createStockOrder(String ownerId, StockOrderStatus status) {
-        CarEntity car = createCar();
 
         StockOrderEntity order = new StockOrderEntity();
         order.setOwnerId(ownerId);
         order.setManagerId(status == StockOrderStatus.CREATED ? null : MANAGER);
-        order.setCar(car);
+        order.setCarId(UUID.randomUUID());
         order.setStatus(status);
         order.setRemoved(false);
 
         return orderRepository.save(order).getId();
-    }
-
-    private CarEntity createCar() {
-        BrandEntity brand = new BrandEntity();
-        brand.setName("BMW-" + UUID.randomUUID());
-        brand.setRemoved(false);
-        brand = brandRepository.save(brand);
-
-        CarModelEntity model = new CarModelEntity();
-        model.setBrand(brand);
-        model.setName("M5-" + UUID.randomUUID());
-        model.setBodyType("Sedan");
-        model.setFuelType("Gasoline");
-        model.setEnginePower(600);
-        model.setEngineVolume(4.4);
-        model.setTransmissionType("Automatic");
-        model.setDriveType("AWD");
-        model.setBasePrice(BigDecimal.valueOf(10_000_000));
-        model.setRemoved(false);
-        model = carModelRepository.save(model);
-
-        CarEntity car = new CarEntity();
-        car.setModel(model);
-        car.setColor("Black");
-        car.setAvailable(true);
-        car.setAvailableForTestDrive(true);
-        car.setRemoved(false);
-
-        return carRepository.save(car);
     }
 
     private SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor jwtWithRoles(String subject, String... roles) {

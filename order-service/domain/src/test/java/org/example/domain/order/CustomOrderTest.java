@@ -19,7 +19,7 @@ public class CustomOrderTest {
         CustomOrder order = new CustomOrder(
                 UUID.randomUUID(),
                 "user-1",
-                createConfiguration()
+                UUID.randomUUID()
         );
 
         assertThat(order.getStatus()).isEqualTo(CustomOrderStatus.CREATED);
@@ -48,7 +48,7 @@ public class CustomOrderTest {
         CustomOrder order = new CustomOrder(
                 UUID.randomUUID(),
                 "user-1",
-                createConfiguration()
+                UUID.randomUUID()
         );
 
         assertThatThrownBy(order::pay)
@@ -61,7 +61,7 @@ public class CustomOrderTest {
         CustomOrder order = new CustomOrder(
                 UUID.randomUUID(),
                 "user-1",
-                createConfiguration()
+                UUID.randomUUID()
         );
 
         order.approveByWarehouse();

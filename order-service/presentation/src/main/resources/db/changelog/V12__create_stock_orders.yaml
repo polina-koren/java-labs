@@ -30,10 +30,3 @@ databaseChangeLog:
             referencedTableName: orders
             referencedColumnNames: id
             constraintName: fk_stock_order_base
-
-        - addForeignKeyConstraint:
-            baseTableName: stock_orders
-            baseColumnNames: car_id
-            referencedTableName: cars
-            referencedColumnNames: id
-            constraintName: fk_stock_order_car
