@@ -15,7 +15,7 @@ dependencyManagement {
 }
 
 dependencies {
-    implementation project(':order-domain')
+    implementation project(':order-service:domain')
     implementation project(':common-contracts')
 
     runtimeOnly 'org.postgresql:postgresql:42.7.4'

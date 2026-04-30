@@ -8,9 +8,9 @@ repositories {
 }
 
 dependencies {
-    implementation project(':order-domain')
+    implementation project(':order-service:domain')
     implementation project(':common-contracts')
-    implementation project(':order-infrastructure')
+    implementation project(':order-service:infrastructure')
 
     testImplementation platform('org.junit:junit-bom:5.10.0')
     testImplementation 'org.junit.jupiter:junit-jupiter'

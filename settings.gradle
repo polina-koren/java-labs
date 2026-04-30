@@ -1,25 +1,13 @@
 rootProject.name = 'java-template'
 
-include 'common-contracts'
+include ':common-contracts'
 
-include 'order-domain'
-include 'order-application'
-include 'order-infrastructure'
-include 'order-presentation'
+include 'order-service:domain'
+include 'order-service:application'
+include 'order-service:infrastructure'
+include 'order-service:presentation'
 
-include 'storage-domain'
-include 'storage-application'
-include 'storage-infrastructure'
-include 'storage-presentation'
-
-project(':common-contracts').projectDir = file('common-contracts')
-
-project(':order-domain').projectDir = file('order-service/domain')
-project(':order-application').projectDir = file('order-service/application')
-project(':order-infrastructure').projectDir = file('order-service/infrastructure')
-project(':order-presentation').projectDir = file('order-service/presentation')
-
-project(':storage-domain').projectDir = file('storage-service/domain')
-project(':storage-application').projectDir = file('storage-service/application')
-project(':storage-infrastructure').projectDir = file('storage-service/infrastructure')
-project(':storage-presentation').projectDir = file('storage-service/presentation')
+include 'storage-service:domain'
+include 'storage-service:application'
+include 'storage-service:infrastructure'
+include 'storage-service:presentation'
