@@ -1,24 +1,22 @@
 package org.example.domain.order;
 
-import org.example.domain.car.Car;
-
 import java.util.UUID;
 import lombok.Getter;
 
 @Getter
 public class StockOrder extends Order {
 
-    private final Car car;
+    private final UUID carId;
     private StockOrderStatus status;
 
-    public StockOrder(UUID id, String ownerId, Car car) {
+    public StockOrder(UUID id, String ownerId, UUID carId) {
         super(id, ownerId);
 
-        if (car == null) {
+        if (carId == null) {
             throw new IllegalArgumentException("Car cannot be null");
         }
 
-        this.car = car;
+        this.carId = carId;
         this.status = StockOrderStatus.CREATED;
     }
 

@@ -21,8 +21,8 @@ public abstract class Order {
             throw new IllegalArgumentException("Order id cannot be null");
         }
 
-        if (ownerId == null) {
-            throw new IllegalArgumentException("Client cannot be null");
+        if (ownerId == null | ownerId.isBlank()) {
+            throw new IllegalArgumentException("Owner id cannot be empty");
         }
 
         this.id = id;

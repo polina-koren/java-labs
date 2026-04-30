@@ -19,7 +19,7 @@ public class OrderDtoMapper {
                     "STOCK",
                     stockOrder.getOwnerId(),
                     managerId,
-                    stockOrder.getCar().getId(),
+                    stockOrder.getCarId(),
                     null,
                     stockOrder.getStatus().name(),
                     stockOrder.getCreatedAt()
@@ -33,7 +33,7 @@ public class OrderDtoMapper {
                     customOrder.getOwnerId(),
                     managerId,
                     null,
-                    customOrder.getConfiguration().getConfigurationModel().getCarModel().getName(),
+                    customOrder.getConfigurationModelId().toString(),
                     customOrder.getStatus().name(),
                     customOrder.getCreatedAt()
             );

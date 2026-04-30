@@ -16,7 +16,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/test-drive")
@@ -27,28 +26,6 @@ public class TestDriveController {
     private final TestDriveService testDriveService;
     private final CurrentUserService currentUserService;
     private final TestDriveRequestDtoMapper testDriveRequestDtoMapper;
-
-    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
-    @PostMapping("/{carId}")
-    @Operation(summary = "Добавить автомобиль в тест-драйв")
-    @ApiResponses({
-            @ApiResponse(responseCode = "201", description = "Автомобиль добавлен"),
-            @ApiResponse(responseCode = "400", description = "Ошибка данных")
-    })
-    public ResponseEntity<Void> addCar(@PathVariable UUID carId) {
-
-        testDriveService.addCarToTestDriveList(carId);
-        return new ResponseEntity<>(HttpStatus.CREATED);
-    }
-
-    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
-    @DeleteMapping("/{carId}")
-    @Operation(summary = "Убрать автомобиль из тест-драйва")
-    public ResponseEntity<Void> deleteCar(@PathVariable UUID carId) {
-
-        testDriveService.removeCarFromTestDriveList(carId);
-        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-    }
 
     @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     @GetMapping("/requests")

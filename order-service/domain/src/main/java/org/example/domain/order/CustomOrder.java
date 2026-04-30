@@ -1,32 +1,29 @@
 package org.example.domain.order;
 
-import org.example.domain.model.CarConfiguration;
+import lombok.Getter;
 
 import java.util.UUID;
 
 public class CustomOrder extends Order {
 
-    private final CarConfiguration configuration;
+    @Getter
+    private final UUID configurationModelId;
+
+    @Getter
     private CustomOrderStatus status;
 
-    public CustomOrder(UUID id, String ownerId, CarConfiguration configuration) {
+    public CustomOrder(UUID id, String ownerId, UUID configurationModelId) {
         super(id, ownerId);
 
-        if (configuration == null) {
+        if (configurationModelId == null) {
             throw new IllegalArgumentException("Configuration cannot be null");
         }
 
-        this.configuration = configuration;
+        this.configurationModelId = configurationModelId;
         this.status = CustomOrderStatus.CREATED;
     }
 
-    public CarConfiguration getConfiguration() {
-        return configuration;
-    }
-
-    public CustomOrderStatus getStatus() {
-        return status;
-    }
+    public UUID getConfiguration() { return configurationModelId; }
 
     public void approveByWarehouse() {
         if (status != CustomOrderStatus.CREATED) {

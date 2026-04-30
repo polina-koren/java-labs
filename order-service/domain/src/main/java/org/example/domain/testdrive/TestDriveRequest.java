@@ -1,7 +1,5 @@
 package org.example.domain.testdrive;
 
-import org.example.domain.car.Car;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
 import lombok.Getter;
@@ -13,13 +11,13 @@ public class TestDriveRequest {
 
     private final String ownerId;
 
-    private final Car car;
+    private final UUID carId;
 
     private final LocalDateTime requestedDateTime;
 
     private final LocalDateTime createdAt;
 
-    public TestDriveRequest(UUID id, String ownerId, Car car, LocalDateTime requestedDateTime) {
+    public TestDriveRequest(UUID id, String ownerId, UUID carId, LocalDateTime requestedDateTime) {
 
         if (id == null) {
             throw new IllegalArgumentException("Request id cannot be null");
@@ -29,7 +27,7 @@ public class TestDriveRequest {
             throw new IllegalArgumentException("Owner id cannot be empty");
         }
 
-        if (car == null) {
+        if (carId == null) {
             throw new IllegalArgumentException("Car cannot be null");
         }
 
@@ -39,7 +37,7 @@ public class TestDriveRequest {
 
         this.id = id;
         this.ownerId = ownerId;
-        this.car = car;
+        this.carId = carId;
         this.requestedDateTime = requestedDateTime;
         this.createdAt = LocalDateTime.now();
     }

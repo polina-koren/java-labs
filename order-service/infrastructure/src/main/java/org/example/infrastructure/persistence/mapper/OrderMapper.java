@@ -1,32 +1,13 @@
 package org.example.infrastructure.persistence.mapper;
 
 import lombok.RequiredArgsConstructor;
-import org.example.domain.car.Car;
-import org.example.domain.model.CarConfiguration;
-import org.example.domain.model.CarConfigurationModel;
-import org.example.domain.model.ComponentOption;
-import org.example.domain.model.Money;
 import org.example.domain.order.*;
 import org.example.infrastructure.persistence.entity.*;
-import org.example.infrastructure.persistence.repository.JpaCarConfigurationModelReporitory;
-import org.example.infrastructure.persistence.repository.JpaComponentOptionRepository;
 import org.springframework.stereotype.Component;
-
-import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
 public class OrderMapper {
-
-    private final CarMapper carMapper;
-
-    private final CarModelMapper carModelMapper;
-
-    private final JpaCarConfigurationModelReporitory configurationModelRepository;
-
-    private final JpaComponentOptionRepository componentOptionRepository;
 
     public OrderEntity toEntity(Order order) {
         if (order instanceof StockOrder stockOrder) {
@@ -59,7 +40,7 @@ public class OrderMapper {
         entity.setId(order.getId());
         entity.setOwnerId(order.getOwnerId());
         entity.setManagerId(order.getManagerId());
-        entity.setCar(carMapper.toEntity(order.getCar()));
+        entity.setCarId(order.getCarId());
         entity.setStatus(order.getStatus());
 
         return entity;
@@ -72,23 +53,7 @@ public class OrderMapper {
         entity.setId(order.getId());
         entity.setOwnerId(order.getOwnerId());
         entity.setManagerId(order.getManagerId());
-
-        CarConfiguration configuration = order.getConfiguration();
-        CarConfigurationModel model = configuration.getConfigurationModel();
-
-        CarConfigurationModelEntity modelEntity = configurationModelRepository
-                .findByCarModelName(model.getCarModel().getName())
-                .orElseThrow(() -> new IllegalStateException(
-                        "Configuration model not found for car model: " + model.getCarModel().getName()
-                ));
-
-        entity.setConfigurationModel(modelEntity);
-
-        Set<ComponentOptionEntity> selectedOptions = configuration.getSelectedOptions().values().stream()
-                .map(this::findComponentOptionEntity)
-                .collect(Collectors.toSet());
-
-        entity.setSelectedOptions(selectedOptions);
+        entity.setConfigurationModelId(order.getConfigurationModelId());
         entity.setStatus(order.getStatus());
 
         return entity;
@@ -96,12 +61,10 @@ public class OrderMapper {
 
     private StockOrder toStockOrderDomain(StockOrderEntity entity) {
 
-        Car car = carMapper.toDomain(entity.getCar());
-
         StockOrder order = new StockOrder(
                 entity.getId(),
                 entity.getOwnerId(),
-                car
+                entity.getCarId()
         );
 
         if (entity.getManagerId() != null && !entity.getManagerId().isBlank()) {
@@ -115,12 +78,10 @@ public class OrderMapper {
 
     private CustomOrder toCustomOrderDomain(CustomOrderEntity entity) {
 
-        CarConfiguration configuration = toConfiguration(entity);
-
         CustomOrder order = new CustomOrder(
                 entity.getId(),
                 entity.getOwnerId(),
-                configuration
+                entity.getConfigurationModelId()
         );
 
         if (entity.getManagerId() != null && !entity.getManagerId().isBlank()) {
@@ -130,52 +91,6 @@ public class OrderMapper {
         restoreCustomOrderStatus(order, entity.getStatus());
 
         return order;
-    }
-
-    private CarConfiguration toConfiguration(CustomOrderEntity entity) {
-        CarConfigurationModelEntity modelEntity = entity.getConfigurationModel();
-
-        CarConfigurationModel configurationModel = new CarConfigurationModel(
-                carModelMapper.toDomain(modelEntity.getCarModel()),
-                modelEntity.getRequiredComponentTypes(),
-                modelEntity.getAvailableOptions().stream()
-                        .map(this::toComponentOption)
-                        .collect(Collectors.toSet())
-        );
-
-        CarConfiguration configuration = new CarConfiguration(configurationModel);
-
-        for (ComponentOptionEntity optionEntity : entity.getSelectedOptions()) {
-            configuration.selectOption(toComponentOption(optionEntity));
-        }
-
-        return configuration;
-    }
-
-    private ComponentOption toComponentOption(ComponentOptionEntity entity) {
-        Set<UUID> compatibleModelIds = entity.getCompatibleModels().stream()
-                .map(carModelEntity -> carModelEntity.getId())
-                .collect(Collectors.toSet());
-
-        return new ComponentOption(
-                entity.getType(),
-                entity.getName(),
-                new Money(entity.getPriceDelta()),
-                compatibleModelIds
-        );
-    }
-
-    private ComponentOptionEntity findComponentOptionEntity(ComponentOption option) {
-        return componentOptionRepository.findAll().stream()
-                .filter(entity ->
-                        entity.getType() == option.getType()
-                                && entity.getName().equals(option.getName())
-                                && entity.getPriceDelta().compareTo(option.getPriceDelta().getAmount()) == 0
-                )
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException(
-                        "Component option not found: " + option.getName()
-                ));
     }
 
     private void restoreStockOrderStatus(StockOrder order, StockOrderStatus status) {

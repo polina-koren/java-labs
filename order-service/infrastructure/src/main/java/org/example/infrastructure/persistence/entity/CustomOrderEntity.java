@@ -7,6 +7,7 @@ import org.example.domain.order.CustomOrderStatus;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name = "custom_orders")
@@ -14,9 +15,8 @@ import java.util.Set;
 @Setter
 public class CustomOrderEntity extends OrderEntity {
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "configuration_model_id", nullable = false)
-    private CarConfigurationModelEntity configurationModel;
+    @Column(name = "configuration_model_id", nullable = false)
+    private UUID configurationModelId;
 
     @ManyToMany
     @JoinTable(
