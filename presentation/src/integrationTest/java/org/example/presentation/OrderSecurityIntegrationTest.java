@@ -14,10 +14,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -183,11 +186,17 @@ public class OrderSecurityIntegrationTest extends AbstractIntegrationTest {
     }
 
     private SecurityMockMvcRequestPostProcessors.JwtRequestPostProcessor jwtWithRoles(String subject, String... roles) {
+        GrantedAuthority[] authorities = Arrays.stream(roles)
+                .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                .toArray(GrantedAuthority[]::new);
+
         return jwt()
                 .jwt(jwt -> jwt
                         .subject(subject)
+                        .claim("sub", subject)
                         .claim("preferred_username", subject)
                         .claim("realm_access", Map.of("roles", List.of(roles)))
-                );
+                )
+                .authorities(authorities);
     }
 }

@@ -11,10 +11,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -54,6 +59,13 @@ public class CarControllerIntegrationTest extends AbstractIntegrationTest {
         model.setId(UUID.randomUUID());
         model.setName("M5");
         model.setBrand(brand);
+        model.setBodyType("sedan");
+        model.setFuelType("gasoline");
+        model.setEnginePower(600);
+        model.setEngineVolume(4.4);
+        model.setTransmissionType("automatic");
+        model.setDriveType("awd");
+        model.setBasePrice(new BigDecimal("5000000"));
         model = carModelRepository.save(model);
 
         CarEntity car = new CarEntity();
@@ -61,6 +73,7 @@ public class CarControllerIntegrationTest extends AbstractIntegrationTest {
         car.setModel(model);
         car.setColor("Blue");
         car.setAvailable(true);
+        car.setAvailableForTestDrive(true);
         car.setRemoved(false);
 
         savedCarId = carRepository.save(car).getId();
@@ -68,13 +81,33 @@ public class CarControllerIntegrationTest extends AbstractIntegrationTest {
 
     @Test
     void shouldReturnCarById() throws Exception {
-        mockMvc.perform(get("/api/cars/{id}", savedCarId))
+        mockMvc.perform(get("/api/cars/{id}", savedCarId)
+                        .with(jwt()
+                                .jwt(jwt -> jwt
+                                        .subject("00000000-0000-0000-0000-000000000001")
+                                        .claim("preferred_username", "test-user")
+                                        .claim("realm_access", Map.of(
+                                                "roles", List.of("USER")
+                                        ))
+                                )
+                                .authorities(new SimpleGrantedAuthority("ROLE_USER"))
+                        ))
                 .andExpect(status().isOk());
     }
 
     @Test
     void shouldReturnCarsList() throws Exception {
-        mockMvc.perform(get("/api/cars"))
+        mockMvc.perform(get("/api/cars")
+                        .with(jwt()
+                                .jwt(jwt -> jwt
+                                        .subject("00000000-0000-0000-0000-000000000001")
+                                        .claim("preferred_username", "test-user")
+                                        .claim("realm_access", Map.of(
+                                                "roles", List.of("USER")
+                                        ))
+                                )
+                                .authorities(new SimpleGrantedAuthority("ROLE_USER"))
+                        ))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("application/json"));
     }

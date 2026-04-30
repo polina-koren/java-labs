@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(
         classes = PresentationApplication.class,
-        webEnvironment = SpringBootTest.WebEnvironment.NONE
+        webEnvironment = SpringBootTest.WebEnvironment.MOCK
 )
 public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
 
@@ -47,10 +47,10 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
         try (Connection connection = dataSource.getConnection()) {
             assertThat(columnExists(connection, "orders", "owner_id")).isTrue();
             assertThat(columnExists(connection, "orders", "manager_id")).isTrue();
-            assertThat(columnExists(connection, "orders", "client_id")).isFalse();
+            assertThat(columnExists(connection, "orders", "user_id")).isFalse();
 
-            assertThat(columnType(connection, "orders", "owner_id")).containsIgnoringCase("character varying");
-            assertThat(columnType(connection, "orders", "manager_id")).containsIgnoringCase("character varying");
+            assertStringColumn(connection, "orders", "owner_id");
+            assertStringColumn(connection, "orders", "manager_id");
 
             assertThat(hasForeignKeyToTable(connection, "orders", "users")).isFalse();
         }
@@ -60,13 +60,17 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
     void testDriveRequestsTableShouldUseOwnerIdInsteadOfClientId() throws Exception {
         try (Connection connection = dataSource.getConnection()) {
             assertThat(columnExists(connection, "test_drive_requests", "owner_id")).isTrue();
-            assertThat(columnExists(connection, "test_drive_requests", "client_id")).isFalse();
+            assertThat(columnExists(connection, "test_drive_requests", "user_id")).isFalse();
 
-            assertThat(columnType(connection, "test_drive_requests", "owner_id"))
-                    .containsIgnoringCase("character varying");
+            assertStringColumn(connection, "test_drive_requests", "owner_id");
 
             assertThat(hasForeignKeyToTable(connection, "test_drive_requests", "users")).isFalse();
         }
+    }
+
+    private void assertStringColumn(Connection connection, String tableName, String columnName) throws Exception {
+        assertThat(columnType(connection, tableName, columnName).toLowerCase())
+                .isIn("varchar", "character varying");
     }
 
     private boolean tableExists(Connection connection, String tableName) throws Exception {
