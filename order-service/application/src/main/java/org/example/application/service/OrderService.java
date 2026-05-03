@@ -2,6 +2,8 @@ package org.example.application.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.application.security.CurrentUserProvider;
+import org.example.contracts.order.OrderSentForApprovalEvent;
+import org.example.contracts.order.OrderType;
 import org.example.domain.exception.EntityNotFoundException;
 import org.example.domain.order.CustomOrder;
 import org.example.domain.order.Order;
@@ -11,6 +13,7 @@ import org.example.infrastructure.persistence.entity.OrderEntity;
 import org.example.infrastructure.persistence.mapper.OrderMapper;
 import org.example.infrastructure.persistence.repository.JpaOrderRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Set;
@@ -27,6 +30,8 @@ public class OrderService {
     private final CurrentUserProvider currentUserProvider;
 
     private final AuthorizationService authorizationService;
+
+    private final OutboxService outboxService;
 
     public StockOrder createStockOrder(UUID carId) {
 
@@ -80,6 +85,7 @@ public class OrderService {
         orderRepository.save(orderMapper.toEntity(order));
     }
 
+    @Transactional
     public void payStockOrder(UUID orderId) {
 
         StockOrder order = getStockOrder(orderId);
@@ -88,6 +94,27 @@ public class OrderService {
 
         order.pay();
         orderRepository.save(orderMapper.toEntity(order));
+
+        UUID eventId = UUID.randomUUID();
+        String traceId = UUID.randomUUID().toString();
+
+        OrderSentForApprovalEvent event = new OrderSentForApprovalEvent(
+                eventId,
+                order.getId(),
+                OrderType.STOCK,
+                order.getCarId(),
+                null,
+                Set.of(),
+                traceId
+        );
+
+        outboxService.saveEvent(
+                order.getId(),
+                "ORDER",
+                "OrderSentForApproval",
+                event,
+                traceId
+        );
     }
 
     public void markStockOrderReadyForDelivery(UUID orderId) {
@@ -122,6 +149,7 @@ public class OrderService {
         orderRepository.save(orderMapper.toEntity(order));
     }
 
+    @Transactional
     public void payCustomOrder(UUID orderId) {
         CustomOrder order = getCustomOrder(orderId);
 
@@ -129,6 +157,27 @@ public class OrderService {
 
         order.pay();
         orderRepository.save(orderMapper.toEntity(order));
+
+        UUID eventId = UUID.randomUUID();
+        String traceId = UUID.randomUUID().toString();
+
+        OrderSentForApprovalEvent event = new OrderSentForApprovalEvent(
+                eventId,
+                order.getId(),
+                OrderType.CUSTOM,
+                null,
+                order.getConfigurationModelId(),
+                order.getSelectedOptionIds(),
+                traceId
+        );
+
+        outboxService.saveEvent(
+                order.getId(),
+                "ORDER",
+                "OrderSentForApproval",
+                event,
+                traceId
+        );
     }
 
     public void moveCustomOrderToAwaitingCarDelivery(UUID orderId) {

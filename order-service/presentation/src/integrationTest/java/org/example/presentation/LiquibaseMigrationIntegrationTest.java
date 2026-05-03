@@ -28,6 +28,7 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
             assertThat(tableExists(connection, "custom_orders")).isTrue();
             assertThat(tableExists(connection, "custom_order_selected_options")).isTrue();
             assertThat(tableExists(connection, "test_drive_requests")).isTrue();
+            assertThat(tableExists(connection, "outbox_events")).isTrue();
             assertThat(tableExists(connection, "databasechangelog")).isTrue();
         }
     }
@@ -115,6 +116,24 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
 
             assertThat(hasForeignKeyToTable(connection, "test_drive_requests", "users")).isFalse();
             assertThat(hasForeignKeyToTable(connection, "test_drive_requests", "cars")).isFalse();
+        }
+    }
+
+    @Test
+    void outboxEventsTableShouldExistForReliableEventPublishing() throws Exception {
+        try (Connection connection = dataSource.getConnection()) {
+            assertThat(tableExists(connection, "outbox_events")).isTrue();
+
+            assertThat(columnExists(connection, "outbox_events", "id")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "aggregate_id")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "event_type")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "payload")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "trace_id")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "status")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "created_at")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "published_at")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "retry_count")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "error_message")).isTrue();
         }
     }
 

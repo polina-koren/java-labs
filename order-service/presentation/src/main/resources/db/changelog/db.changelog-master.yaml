@@ -13,3 +13,6 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/V5__create_test_drive_requests.yaml
+
+  - include:
+      file: db/changelog/V6__create_outbox_events.yaml

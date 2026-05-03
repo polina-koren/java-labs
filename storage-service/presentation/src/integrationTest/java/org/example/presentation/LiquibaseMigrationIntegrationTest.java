@@ -45,6 +45,7 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
             assertThat(tableExists(connection, "custom_orders")).isFalse();
             assertThat(tableExists(connection, "custom_order_selected_options")).isFalse();
             assertThat(tableExists(connection, "test_drive_requests")).isFalse();
+            assertThat(tableExists(connection, "outbox_events")).isFalse();
         }
     }
 
