@@ -1,6 +1,8 @@
 package org.example.application.service;
 
 import lombok.RequiredArgsConstructor;
+import org.example.contracts.order.OrderSentForApprovalEvent;
+import org.example.contracts.order.OrderType;
 import org.example.domain.assembly.AssemblyOrder;
 import org.example.domain.assembly.AssemblyOrderStatus;
 import org.example.domain.assembly.SourceOrderType;
@@ -112,5 +114,27 @@ public class AssemblyOrderService {
 
         entity.setRemoved(true);
         assemblyOrderRepository.save(entity);
+    }
+
+    public AssemblyOrder createFromOrderSentForApprovalEvent(OrderSentForApprovalEvent event) {
+        return create(
+                event.getOrderId(),
+                toSourceOrderType(event.getOrderType()),
+                event.getCarId(),
+                event.getConfigurationModelId(),
+                event.getSelectedOptionIds(),
+                null
+        );
+    }
+
+    private SourceOrderType toSourceOrderType(OrderType orderType) {
+        if (orderType == null) {
+            throw new IllegalArgumentException("Order type cannot be null");
+        }
+
+        return switch (orderType) {
+            case STOCK -> SourceOrderType.STOCK;
+            case CUSTOM -> SourceOrderType.CUSTOM;
+        };
     }
 }

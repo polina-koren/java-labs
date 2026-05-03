@@ -1,5 +1,6 @@
 package org.example.presentation;
 
+import org.springframework.amqp.rabbit.annotation.EnableRabbit;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
@@ -10,6 +11,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 @ComponentScan(basePackages = "org.example")
 @EnableJpaRepositories(basePackages = "org.example.infrastructure")
 @EntityScan(basePackages = "org.example.infrastructure")
+@EnableRabbit
 public class PresentationApplication {
 
     public static void main(String[] args) {
