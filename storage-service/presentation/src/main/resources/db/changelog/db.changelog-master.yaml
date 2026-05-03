@@ -25,3 +25,9 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/V9__create_config_model_options.yaml
+
+  - include:
+      file: db/changelog/V10__create_assembly_orders.yaml
+
+  - include:
+      file: db/changelog/V11__create_assembly_order_required_components.yaml

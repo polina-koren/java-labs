@@ -31,6 +31,8 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
             assertThat(tableExists(connection, "car_configuration_models")).isTrue();
             assertThat(tableExists(connection, "car_configuration_model_required_types")).isTrue();
             assertThat(tableExists(connection, "car_configuration_model_options")).isTrue();
+            assertThat(tableExists(connection, "assembly_orders")).isTrue();
+            assertThat(tableExists(connection, "assembly_order_required_components")).isTrue();
             assertThat(tableExists(connection, "databasechangelog")).isTrue();
         }
     }
@@ -64,6 +66,12 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
 
             assertThat(hasForeignKeyToTable(connection, "car_configuration_model_options", "car_configuration_models")).isTrue();
             assertThat(hasForeignKeyToTable(connection, "car_configuration_model_options", "component_options")).isTrue();
+
+            assertThat(hasForeignKeyToTable(connection, "assembly_orders", "cars")).isTrue();
+            assertThat(hasForeignKeyToTable(connection, "assembly_orders", "car_models")).isTrue();
+
+            assertThat(hasForeignKeyToTable(connection, "assembly_order_required_components", "assembly_orders")).isTrue();
+            assertThat(hasForeignKeyToTable(connection, "assembly_order_required_components", "component_options")).isTrue();
         }
     }
 

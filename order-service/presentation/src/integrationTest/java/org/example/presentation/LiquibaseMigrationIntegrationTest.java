@@ -41,6 +41,10 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
             assertThat(tableExists(connection, "parts")).isFalse();
             assertThat(tableExists(connection, "component_options")).isFalse();
             assertThat(tableExists(connection, "car_configuration_models")).isFalse();
+            assertThat(tableExists(connection, "car_configuration_model_required_types")).isFalse();
+            assertThat(tableExists(connection, "car_configuration_model_options")).isFalse();
+            assertThat(tableExists(connection, "assembly_orders")).isFalse();
+            assertThat(tableExists(connection, "assembly_order_required_components")).isFalse();
         }
     }
 
