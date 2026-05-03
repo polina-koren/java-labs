@@ -18,13 +18,13 @@ public class CustomOrderEntity extends OrderEntity {
     @Column(name = "configuration_model_id", nullable = false)
     private UUID configurationModelId;
 
-    @ManyToMany
-    @JoinTable(
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
             name = "custom_order_selected_options",
-            joinColumns = @JoinColumn(name = "custom_order_id"),
-            inverseJoinColumns = @JoinColumn(name = "component_option_id")
+            joinColumns = @JoinColumn(name = "custom_order_id")
     )
-    private Set<ComponentOptionEntity> selectedOptions = new HashSet<>();
+    @Column(name = "component_option_id", nullable = false)
+    private Set<UUID> selectedOptionIds = new HashSet<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

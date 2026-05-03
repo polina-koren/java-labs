@@ -21,17 +21,26 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
     private DataSource dataSource;
 
     @Test
-    void shouldApplyLiquibaseMigrationsAndCreateRequiredTables() throws Exception {
+    void shouldApplyOrderServiceLiquibaseMigrationsAndCreateRequiredTables() throws Exception {
         try (Connection connection = dataSource.getConnection()) {
-            assertThat(tableExists(connection, "brands")).isTrue();
-            assertThat(tableExists(connection, "car_models")).isTrue();
-            assertThat(tableExists(connection, "cars")).isTrue();
-            assertThat(tableExists(connection, "parts")).isTrue();
             assertThat(tableExists(connection, "orders")).isTrue();
             assertThat(tableExists(connection, "stock_orders")).isTrue();
             assertThat(tableExists(connection, "custom_orders")).isTrue();
+            assertThat(tableExists(connection, "custom_order_selected_options")).isTrue();
             assertThat(tableExists(connection, "test_drive_requests")).isTrue();
             assertThat(tableExists(connection, "databasechangelog")).isTrue();
+        }
+    }
+
+    @Test
+    void shouldNotCreateStorageTablesInOrderServiceDatabase() throws Exception {
+        try (Connection connection = dataSource.getConnection()) {
+            assertThat(tableExists(connection, "brands")).isFalse();
+            assertThat(tableExists(connection, "car_models")).isFalse();
+            assertThat(tableExists(connection, "cars")).isFalse();
+            assertThat(tableExists(connection, "parts")).isFalse();
+            assertThat(tableExists(connection, "component_options")).isFalse();
+            assertThat(tableExists(connection, "car_configuration_models")).isFalse();
         }
     }
 
@@ -57,20 +66,62 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
-    void testDriveRequestsTableShouldUseOwnerIdInsteadOfClientId() throws Exception {
+    void stockOrdersTableShouldStoreExternalCarIdWithoutStorageForeignKey() throws Exception {
+        try (Connection connection = dataSource.getConnection()) {
+            assertThat(columnExists(connection, "stock_orders", "car_id")).isTrue();
+            assertUuidColumn(connection, "stock_orders", "car_id");
+
+            assertThat(hasForeignKeyToTable(connection, "stock_orders", "cars")).isFalse();
+        }
+    }
+
+    @Test
+    void customOrdersTableShouldStoreExternalConfigurationModelIdWithoutStorageForeignKey() throws Exception {
+        try (Connection connection = dataSource.getConnection()) {
+            assertThat(columnExists(connection, "custom_orders", "configuration_model_id")).isTrue();
+            assertUuidColumn(connection, "custom_orders", "configuration_model_id");
+
+            assertThat(hasForeignKeyToTable(connection, "custom_orders", "car_configuration_models")).isFalse();
+        }
+    }
+
+    @Test
+    void customOrderSelectedOptionsShouldStoreExternalOptionIdsWithoutStorageForeignKey() throws Exception {
+        try (Connection connection = dataSource.getConnection()) {
+            assertThat(columnExists(connection, "custom_order_selected_options", "custom_order_id")).isTrue();
+            assertThat(columnExists(connection, "custom_order_selected_options", "component_option_id")).isTrue();
+
+            assertUuidColumn(connection, "custom_order_selected_options", "custom_order_id");
+            assertUuidColumn(connection, "custom_order_selected_options", "component_option_id");
+
+            assertThat(hasForeignKeyToTable(connection, "custom_order_selected_options", "custom_orders")).isTrue();
+            assertThat(hasForeignKeyToTable(connection, "custom_order_selected_options", "component_options")).isFalse();
+        }
+    }
+
+    @Test
+    void testDriveRequestsTableShouldUseOwnerIdAndExternalCarId() throws Exception {
         try (Connection connection = dataSource.getConnection()) {
             assertThat(columnExists(connection, "test_drive_requests", "owner_id")).isTrue();
+            assertThat(columnExists(connection, "test_drive_requests", "car_id")).isTrue();
             assertThat(columnExists(connection, "test_drive_requests", "user_id")).isFalse();
 
             assertStringColumn(connection, "test_drive_requests", "owner_id");
+            assertUuidColumn(connection, "test_drive_requests", "car_id");
 
             assertThat(hasForeignKeyToTable(connection, "test_drive_requests", "users")).isFalse();
+            assertThat(hasForeignKeyToTable(connection, "test_drive_requests", "cars")).isFalse();
         }
     }
 
     private void assertStringColumn(Connection connection, String tableName, String columnName) throws Exception {
         assertThat(columnType(connection, tableName, columnName).toLowerCase())
                 .isIn("varchar", "character varying");
+    }
+
+    private void assertUuidColumn(Connection connection, String tableName, String columnName) throws Exception {
+        assertThat(columnType(connection, tableName, columnName).toLowerCase())
+                .isEqualTo("uuid");
     }
 
     private boolean tableExists(Connection connection, String tableName) throws Exception {

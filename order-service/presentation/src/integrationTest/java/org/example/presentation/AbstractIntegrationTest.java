@@ -9,7 +9,7 @@ public abstract class AbstractIntegrationTest {
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16-alpine")
-            .withDatabaseName("cars_test")
+            .withDatabaseName("order_test")
             .withUsername("test")
             .withPassword("test");
 

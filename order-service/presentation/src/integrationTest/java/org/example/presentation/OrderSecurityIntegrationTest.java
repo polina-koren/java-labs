@@ -1,13 +1,7 @@
 package org.example.presentation;
 
 import org.example.domain.order.StockOrderStatus;
-import org.example.infrastructure.persistence.entity.BrandEntity;
-import org.example.infrastructure.persistence.entity.CarEntity;
-import org.example.infrastructure.persistence.entity.CarModelEntity;
 import org.example.infrastructure.persistence.entity.StockOrderEntity;
-import org.example.infrastructure.persistence.repository.JpaBrandRepository;
-import org.example.infrastructure.persistence.repository.JpaCarModelRepository;
-import org.example.infrastructure.persistence.repository.JpaCarRepository;
 import org.example.infrastructure.persistence.repository.JpaOrderRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +13,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors;
 import org.springframework.test.web.servlet.MockMvc;
 
-import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;

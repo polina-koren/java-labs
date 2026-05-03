@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-custom-order-selected-options
+      author: you
+      changes:
+        - createTable:
+            tableName: custom_order_selected_options
+            columns:
+              - column:
+                  name: custom_order_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: component_option_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: custom_order_selected_options
+            baseColumnNames: custom_order_id
+            referencedTableName: custom_orders
+            referencedColumnNames: id
+            constraintName: fk_custom_order_option_order

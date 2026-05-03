@@ -2,6 +2,8 @@ package org.example.domain.order;
 
 import lombok.Getter;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
 public class CustomOrder extends Order {
@@ -10,9 +12,12 @@ public class CustomOrder extends Order {
     private final UUID configurationModelId;
 
     @Getter
+    private final Set<UUID> selectedOptionIds;
+
+    @Getter
     private CustomOrderStatus status;
 
-    public CustomOrder(UUID id, String ownerId, UUID configurationModelId) {
+    public CustomOrder(UUID id, String ownerId, UUID configurationModelId, Set<UUID> selectedOptionIds) {
         super(id, ownerId);
 
         if (configurationModelId == null) {
@@ -20,6 +25,10 @@ public class CustomOrder extends Order {
         }
 
         this.configurationModelId = configurationModelId;
+        this.selectedOptionIds = selectedOptionIds == null
+                ? new HashSet<>()
+                : new HashSet<>(selectedOptionIds);
+
         this.status = CustomOrderStatus.CREATED;
     }
 

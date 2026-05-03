@@ -13,6 +13,7 @@ import org.example.infrastructure.persistence.repository.JpaOrderRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -39,13 +40,18 @@ public class OrderService {
         return (StockOrder) orderMapper.toDomain(saved);
     }
 
-    public CustomOrder createCustomOrder(UUID configurationModelId) {
+    public CustomOrder createCustomOrder(UUID configurationModelId, Set<UUID> selectedOptionIds) {
 
         authorizationService.checkRole(UserRole.USER, UserRole.ADMIN);
 
         String userId = currentUserProvider.getCurrentUserId();
 
-        CustomOrder order = new CustomOrder(UUID.randomUUID(), userId, configurationModelId);
+        CustomOrder order = new CustomOrder(
+                UUID.randomUUID(),
+                userId,
+                configurationModelId,
+                selectedOptionIds == null ?  Set.of() : selectedOptionIds
+                );
 
         OrderEntity saved = orderRepository.save(orderMapper.toEntity(order));
         return (CustomOrder) orderMapper.toDomain(saved);

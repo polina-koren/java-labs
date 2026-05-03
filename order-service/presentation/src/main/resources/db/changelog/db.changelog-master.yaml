@@ -1,42 +1,15 @@
 databaseChangeLog:
   - include:
-      file: db/changelog/V1__create_brands.yaml
+      file: db/changelog/V1__create_orders.yaml
 
   - include:
-      file: db/changelog/V2__create_car_models.yaml
+      file: db/changelog/V2__create_stock_orders.yaml
 
   - include:
-      file: db/changelog/V3__create_cars.yaml
+      file: db/changelog/V3__create_custom_orders.yaml
 
   - include:
-      file: db/changelog/V4__seed_data.yaml
+      file: db/changelog/V4__create_custom_order_selected_options.yaml
 
   - include:
-      file: db/changelog/V6__create_parts.yaml
-
-  - include:
-      file: db/changelog/V7__create_component_options.yaml
-
-  - include:
-      file: db/changelog/V8__create_car_configuration_models.yaml
-
-  - include:
-      file: db/changelog/V9__create_required_types.yaml
-
-  - include:
-      file: db/changelog/V10__create_config_model_options.yaml
-
-  - include:
-      file: db/changelog/V11__create_orders.yaml
-
-  - include:
-      file: db/changelog/V12__create_stock_orders.yaml
-
-  - include:
-      file: db/changelog/V13__create_custom_orders.yaml
-
-  - include:
-      file: db/changelog/V14__create_custom_order_options.yaml
-
-  - include:
-      file: db/changelog/V15__create_test_drive_requests.yaml
+      file: db/changelog/V5__create_test_drive_requests.yaml

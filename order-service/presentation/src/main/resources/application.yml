@@ -1,6 +1,9 @@
 spring:
+  application:
+    name: order-service
+
   datasource:
-    url: jdbc:postgresql://localhost:5432/cars
+    url: jdbc:postgresql://localhost:5432/orders
     username: user
     password: password
     driver-class-name: org.postgresql.Driver
@@ -9,6 +12,9 @@ spring:
     hibernate:
       ddl-auto: none
     show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
 
   liquibase:
     enabled: true
@@ -26,3 +32,9 @@ spring:
 
 server:
   port: 8080
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs

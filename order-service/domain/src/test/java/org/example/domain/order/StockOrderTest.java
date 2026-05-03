@@ -1,11 +1,7 @@
 package org.example.domain.order;
 
-import org.example.domain.car.Brand;
-import org.example.domain.car.Car;
-import org.example.domain.car.CarModel;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -70,30 +66,5 @@ public class StockOrderTest {
         assertThatThrownBy(order::cancel)
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("Completed stock order cannot be cancelled");
-    }
-
-    private Car createCar() {
-        Brand brand = new Brand(UUID.randomUUID(), "BMW");
-
-        CarModel model = new CarModel(
-                UUID.randomUUID(),
-                brand,
-                "M5",
-                "Sedan",
-                "Gasoline",
-                600,
-                4.4,
-                "Automatic",
-                "AWD",
-                BigDecimal.valueOf(10_000_000)
-        );
-
-        return new Car(
-                UUID.randomUUID(),
-                model,
-                "Black",
-                true,
-                true
-        );
     }
 }

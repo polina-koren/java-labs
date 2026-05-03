@@ -5,6 +5,8 @@ import org.example.domain.order.*;
 import org.example.infrastructure.persistence.entity.*;
 import org.springframework.stereotype.Component;
 
+import java.util.HashSet;
+
 @Component
 @RequiredArgsConstructor
 public class OrderMapper {
@@ -54,6 +56,7 @@ public class OrderMapper {
         entity.setOwnerId(order.getOwnerId());
         entity.setManagerId(order.getManagerId());
         entity.setConfigurationModelId(order.getConfigurationModelId());
+        entity.setSelectedOptionIds(new HashSet<>(order.getSelectedOptionIds()));
         entity.setStatus(order.getStatus());
 
         return entity;
@@ -81,7 +84,8 @@ public class OrderMapper {
         CustomOrder order = new CustomOrder(
                 entity.getId(),
                 entity.getOwnerId(),
-                entity.getConfigurationModelId()
+                entity.getConfigurationModelId(),
+                entity.getSelectedOptionIds()
         );
 
         if (entity.getManagerId() != null && !entity.getManagerId().isBlank()) {

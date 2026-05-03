@@ -44,7 +44,10 @@ public class OrderController {
 
         } else if ("CUSTOM".equalsIgnoreCase(dto.getType())) {
 
-            order = orderService.createCustomOrder(dto.getConfigurationModelId());
+            order = orderService.createCustomOrder(
+                    dto.getConfigurationModelId(),
+                    dto.getSelectedOptionIds()
+            );
 
         } else {
             throw new IllegalArgumentException("Unknown order type");

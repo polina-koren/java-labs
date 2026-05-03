@@ -1,11 +1,7 @@
 package org.example.domain.order;
 
-import org.example.domain.car.Brand;
-import org.example.domain.car.CarModel;
-import org.example.domain.model.*;
 import org.junit.jupiter.api.Test;
 
-import java.math.BigDecimal;
 import java.util.Set;
 import java.util.UUID;
 
@@ -16,11 +12,7 @@ public class CustomOrderTest {
 
     @Test
     void shouldMoveThroughValidLifecycle() {
-        CustomOrder order = new CustomOrder(
-                UUID.randomUUID(),
-                "user-1",
-                UUID.randomUUID()
-        );
+        CustomOrder order = createCustomOrder();
 
         assertThat(order.getStatus()).isEqualTo(CustomOrderStatus.CREATED);
 
@@ -45,11 +37,7 @@ public class CustomOrderTest {
 
     @Test
     void shouldNotAllowPaymentBeforeAwaitingPaymentStatus() {
-        CustomOrder order = new CustomOrder(
-                UUID.randomUUID(),
-                "user-1",
-                UUID.randomUUID()
-        );
+        CustomOrder order = createCustomOrder();
 
         assertThatThrownBy(order::pay)
                 .isInstanceOf(IllegalStateException.class)
@@ -58,11 +46,7 @@ public class CustomOrderTest {
 
     @Test
     void shouldNotAllowCancelCompletedOrder() {
-        CustomOrder order = new CustomOrder(
-                UUID.randomUUID(),
-                "user-1",
-                UUID.randomUUID()
-        );
+        CustomOrder order = createCustomOrder();
 
         order.approveByWarehouse();
         order.moveToAwaitingPayment();
@@ -76,38 +60,13 @@ public class CustomOrderTest {
                 .hasMessage("Completed custom order cannot be cancelled");
     }
 
-    private CarConfiguration createConfiguration() {
-        Brand brand = new Brand(UUID.randomUUID(), "BMW");
+    private CustomOrder createCustomOrder() {
 
-        CarModel carModel = new CarModel(
+        return new CustomOrder(
                 UUID.randomUUID(),
-                brand,
-                "M5",
-                "Sedan",
-                "Gasoline",
-                600,
-                4.4,
-                "Automatic",
-                "AWD",
-                BigDecimal.valueOf(10_000_000)
+                "user-1",
+                UUID.randomUUID(),
+                Set.of(UUID.randomUUID())
         );
-
-        ComponentOption colorOption = new ComponentOption(
-                ComponentType.COLOR,
-                "Black",
-                Money.of(0),
-                Set.of(carModel.getId())
-        );
-
-        CarConfigurationModel configurationModel = new CarConfigurationModel(
-                carModel,
-                Set.of(),
-                Set.of(colorOption)
-        );
-
-        CarConfiguration configuration = new CarConfiguration(configurationModel);
-        configuration.selectOption(colorOption);
-
-        return configuration;
     }
 }

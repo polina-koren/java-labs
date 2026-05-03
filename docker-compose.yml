@@ -1,14 +1,29 @@
 services:
-  postgres:
+  order-db:
     image: postgres:15
-    container_name: cars-db
+    container_name: order-db
     restart: always
     environment:
-      POSTGRES_DB: cars
+      POSTGRES_DB: orders
       POSTGRES_USER: user
       POSTGRES_PASSWORD: password
     ports:
       - "5432:5432"
+    volumes:
+      - order-db-data:/var/lib/postgresql/data
+
+  storage-db:
+    image: postgres:15
+    container_name: storage-db
+    restart: always
+    environment:
+      POSTGRES_DB: storage
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+    volumes:
+      - storage-db-data:/var/lib/postgresql/data
 
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.3
@@ -21,3 +36,7 @@ services:
       - "8081:8080"
     volumes:
       - ./docker/keycloak:/opt/keycloak/data/import
+
+volumes:
+  order-db-data:
+  storage-db-data:
