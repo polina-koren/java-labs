@@ -37,6 +37,17 @@ services:
     volumes:
       - ./docker/keycloak:/opt/keycloak/data/import
 
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    restart: always
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
 volumes:
   order-db-data:
   storage-db-data:

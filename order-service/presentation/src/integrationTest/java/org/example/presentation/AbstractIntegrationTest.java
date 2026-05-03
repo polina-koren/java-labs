@@ -28,5 +28,8 @@ public abstract class AbstractIntegrationTest {
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "none");
 
         registry.add("spring.security.oauth2.resourceserver.jwt.issuer-uri", () -> "http://localhost/realms/test");
+
+        registry.add("app.outbox.publisher.enabled", () -> "false");
+        registry.add("app.outbox.publisher.transport", () -> "console");
     }
 }
