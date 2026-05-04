@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.domain.car.Car;
 import org.example.domain.exception.EntityNotFoundException;
 import org.example.domain.part.Part;
+import org.example.domain.user.UserRole;
 import org.example.infrastructure.persistence.entity.CarEntity;
 import org.example.infrastructure.persistence.entity.PartEntity;
 import org.example.infrastructure.persistence.mapper.CarMapper;
@@ -27,7 +28,11 @@ public class InventoryService {
 
     private final PartMapper partMapper;
 
+    private final AuthorizationService authorizationService;
+
     public Car addCar(Car car) {
+
+        authorizationService.checkRole(UserRole.ADMIN, UserRole.WAREHOUSE_ADMIN);
 
         if (car == null) {
             throw new IllegalArgumentException("Car cannot be null");
@@ -40,6 +45,8 @@ public class InventoryService {
 
     public Part addPart(Part part) {
 
+        authorizationService.checkRole(UserRole.ADMIN, UserRole.WAREHOUSE_ADMIN);
+
         if (part == null) {
             throw new IllegalArgumentException("Part cannot be null");
         }
@@ -51,6 +58,8 @@ public class InventoryService {
 
     public List<Car> getAllCars() {
 
+        authorizationService.checkRole(UserRole.ADMIN, UserRole.WAREHOUSE_ADMIN, UserRole.MANAGER);
+
         return carRepository.findAll()
                 .stream()
                 .map(carMapper::toDomain)
@@ -58,6 +67,8 @@ public class InventoryService {
     }
 
     public List<Part> getAllParts() {
+
+        authorizationService.checkRole(UserRole.ADMIN, UserRole.WAREHOUSE_ADMIN);
 
         return partRepository.findAll()
                 .stream()
@@ -67,6 +78,8 @@ public class InventoryService {
 
     public Car getCarById(UUID carId) {
 
+        authorizationService.checkRole(UserRole.ADMIN, UserRole.WAREHOUSE_ADMIN, UserRole.MANAGER);
+
         return carRepository.findById(carId)
                 .map(carMapper::toDomain)
                 .orElseThrow(() -> new EntityNotFoundException("Car not found"));
@@ -74,12 +87,16 @@ public class InventoryService {
 
     public Part getPartById(UUID partId) {
 
+        authorizationService.checkRole(UserRole.ADMIN, UserRole.WAREHOUSE_ADMIN);
+
         return partRepository.findById(partId)
                 .map(partMapper::toDomain)
                 .orElseThrow(() -> new EntityNotFoundException("Part not found"));
     }
 
     public Car updateCar(Car car) {
+
+        authorizationService.checkRole(UserRole.ADMIN, UserRole.WAREHOUSE_ADMIN);
 
         if (car == null) {
             throw new IllegalArgumentException("Car cannot be null");
@@ -93,6 +110,8 @@ public class InventoryService {
     }
 
     public Part updatePart(Part part) {
+
+        authorizationService.checkRole(UserRole.ADMIN, UserRole.WAREHOUSE_ADMIN);
 
         if (part == null) {
             throw new IllegalArgumentException("Part cannot be null");

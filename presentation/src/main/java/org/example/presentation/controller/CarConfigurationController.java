@@ -12,6 +12,9 @@ import org.example.domain.model.CarConfigurationModel;
 import org.example.domain.model.ComponentOption;
 import org.example.presentation.dto.*;
 import org.example.presentation.mapper.CarConfigurationDtoMapper;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,26 +28,29 @@ public class CarConfigurationController {
     private final CarConfigurationService carConfigurationService;
     private final CarConfigurationDtoMapper carConfigurationDtoMapper;
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/models")
     @Operation(summary = "Получить все базовые модели конфигураций")
     @ApiResponse(responseCode = "200", description = "Список моделей конфигураций")
-    public List<CarConfigurationModelResponseDto> getAllModels() {
+    public ResponseEntity<List<CarConfigurationModelResponseDto>> getAllModels() {
 
-        return carConfigurationService.getAllModels().stream()
+        return new ResponseEntity<>(carConfigurationService.getAllModels().stream()
                 .map(carConfigurationDtoMapper::toDto)
-                .toList();
+                .toList(), HttpStatus.OK);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/models/{name}")
     @Operation(summary = "Получить модель конфигурации по имени автомобиля")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Модель найдена"),
             @ApiResponse(responseCode = "404", description = "Модель не найдена")
     })
-    public CarConfigurationModelResponseDto getModel(@PathVariable String name) {
-        return carConfigurationDtoMapper.toDto(carConfigurationService.getModel(name));
+    public ResponseEntity<CarConfigurationModelResponseDto> getModel(@PathVariable String name) {
+        return new ResponseEntity<>(carConfigurationDtoMapper.toDto(carConfigurationService.getModel(name)), HttpStatus.OK);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/calculate-price")
     @Operation(summary = "Посчитать стоимость конфигурации")
     @ApiResponses({
@@ -52,7 +58,7 @@ public class CarConfigurationController {
             @ApiResponse(responseCode = "400", description = "Ошибка в параметрах"),
             @ApiResponse(responseCode = "404", description = "Модель или опция не найдена")
     })
-    public ConfigurationPriceResponseDto calculateTotalPrice(@RequestBody ConfigurationPriceRequestDto request) {
+    public ResponseEntity<ConfigurationPriceResponseDto> calculateTotalPrice(@RequestBody ConfigurationPriceRequestDto request) {
         CarConfigurationModel model = carConfigurationService.getModel(request.getModelName());
         CarConfiguration configuration = carConfigurationService.createConfiguration(model);
 
@@ -67,6 +73,6 @@ public class CarConfigurationController {
             }
         }
 
-        return carConfigurationDtoMapper.toPriceDto(configuration);
+        return new ResponseEntity<>(carConfigurationDtoMapper.toPriceDto(configuration), HttpStatus.OK);
     }
 }

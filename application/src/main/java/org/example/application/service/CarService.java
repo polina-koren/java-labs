@@ -5,6 +5,7 @@ import org.example.contracts.car.CarFilter;
 import org.example.domain.car.Car;
 import org.example.domain.car.CarModel;
 import org.example.domain.exception.EntityNotFoundException;
+import org.example.domain.user.UserRole;
 import org.example.infrastructure.persistence.entity.CarEntity;
 import org.example.infrastructure.persistence.mapper.CarMapper;
 import org.example.infrastructure.persistence.mapper.CarModelMapper;
@@ -29,13 +30,20 @@ public class CarService {
 
     private final CarModelMapper carModelMapper;
 
+    private final AuthorizationService authorizationService;
+
     public Car getCarById(UUID carId) {
+
+        authorizationService.checkAuthenticated();
+
         CarEntity entity = carRepository.findById(carId).orElseThrow(() -> new EntityNotFoundException("Car not found"));
 
         return carMapper.toDomain(entity);
     }
 
     public List<Car> filterCars(CarFilter filter) {
+
+        authorizationService.checkAuthenticated();
 
         Specification<CarEntity> spec = Specification
                 .where(CarSpecification.isAvailable())
@@ -61,6 +69,8 @@ public class CarService {
     }
 
     public Car add(UUID carModelId, String color) {
+
+        authorizationService.checkRole(UserRole.ADMIN, UserRole.WAREHOUSE_ADMIN);
 
         CarModel model = carModelRepository.findById(carModelId)
                 .map(carModelMapper::toDomain)

@@ -12,9 +12,6 @@ databaseChangeLog:
       file: db/changelog/V4__seed_data.yaml
 
   - include:
-      file: db/changelog/V5__create_users.yaml
-
-  - include:
       file: db/changelog/V6__create_parts.yaml
 
   - include:

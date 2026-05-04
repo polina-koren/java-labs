@@ -12,6 +12,9 @@ import org.example.presentation.dto.CarFilterRequestDto;
 import org.example.presentation.dto.CarRequestDTO;
 import org.example.presentation.dto.CarResponseDto;
 import org.example.presentation.mapper.CarDtoMapper;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -26,52 +29,56 @@ public class CarController {
     private final CarService carService;
     private final CarDtoMapper carDtoMapper;
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping
     @Operation(summary = "Получить список автомобилей с фильтрацией")
     @ApiResponse(responseCode = "200", description = "Список автомобилей")
-    public List<CarResponseDto> getAllCars(@ModelAttribute CarFilterRequestDto filterDto) {
+    public ResponseEntity<List<CarResponseDto>> getAllCars(@ModelAttribute CarFilterRequestDto filterDto) {
 
-        return carService.filterCars(carDtoMapper.toFilter(filterDto))
+        return new ResponseEntity<>(carService.filterCars(carDtoMapper.toFilter(filterDto))
                 .stream()
                 .map(carDtoMapper::toDto)
-                .toList();
+                .toList(), HttpStatus.OK);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/{id}")
     @Operation(summary = "Получить автомобиль по id")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Автомобиль найден"),
             @ApiResponse(responseCode = "404", description = "Автомобиль не найден")
     })
-    public CarResponseDto getById(@PathVariable UUID id) {
+    public ResponseEntity<CarResponseDto> getById(@PathVariable UUID id) {
 
-        return carDtoMapper.toDto(carService.getCarById(id));
+        return new ResponseEntity<>(carDtoMapper.toDto(carService.getCarById(id)), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @PostMapping
     @Operation(summary = "Добавить автомобиль на склад")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Автомобиль успешно создан"),
+            @ApiResponse(responseCode = "201", description = "Автомобиль успешно создан"),
             @ApiResponse(responseCode = "400", description = "Ошибка в данных")
     })
-    public CarResponseDto add(@RequestBody CarRequestDTO dto) {
+    public ResponseEntity<CarResponseDto> add(@RequestBody CarRequestDTO dto) {
 
-        return carDtoMapper.toDto(carService.add(dto.getCarModelId(), dto.getColor()));
+        return new ResponseEntity<>(carDtoMapper.toDto(carService.add(dto.getCarModelId(), dto.getColor())), HttpStatus.CREATED);
     }
 
-    @GetMapping("/cars/filter")
+    @PreAuthorize("isAuthenticated()")
+    @GetMapping("/filter")
     @Operation(summary = "Фильтрация автомобилей", description = "Получение списка автомобилей с фильтрацией по бренду, модели, характеристикам двигателя, цене и комплектующим")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Список автомобилей успешно получен"),
             @ApiResponse(responseCode = "400", description = "Некорректные параметры запроса")
     })
-    public List<CarResponseDto> filterCars(
+    public ResponseEntity<List<CarResponseDto>> filterCars(
             @Parameter(description = "Параметры фильтрации автомобилей")
             CarFilter filter) {
 
-        return carService.filterCars(filter)
+        return new ResponseEntity<>(carService.filterCars(filter)
                 .stream()
                 .map(carDtoMapper::toDto)
-                .toList();
+                .toList(), HttpStatus.OK);
     }
 }

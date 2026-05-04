@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.example.domain.car.Car;
 import org.example.domain.exception.EntityNotFoundException;
 import org.example.domain.testdrive.TestDriveRequest;
-import org.example.domain.user.User;
+import org.example.domain.user.UserRole;
 import org.example.infrastructure.persistence.entity.CarEntity;
 import org.example.infrastructure.persistence.entity.TestDriveRequestEntity;
 import org.example.infrastructure.persistence.mapper.CarMapper;
@@ -28,13 +28,14 @@ public class TestDriveService {
 
     private final TestDriveRequestMapper testDriveRequestMapper;
 
-    public TestDriveRequest createRequest(User client, UUID carId, LocalDateTime requestedDateTime) {
-        if (client == null) {
-            throw new IllegalArgumentException("Client cannot be null");
-        }
+    private final AuthorizationService authorizationService;
 
-        if (!client.isClient()) {
-            throw new IllegalArgumentException("User must have client role");
+    public TestDriveRequest createRequest(String ownerId, UUID carId, LocalDateTime requestedDateTime) {
+
+        authorizationService.checkRole(UserRole.USER, UserRole.ADMIN);
+
+        if (ownerId == null || ownerId.isBlank()) {
+            throw new IllegalArgumentException("Owner id cannot be empty");
         }
 
         if (requestedDateTime == null) {
@@ -56,7 +57,7 @@ public class TestDriveService {
 
         TestDriveRequest request = new TestDriveRequest(
                 UUID.randomUUID(),
-                client,
+                ownerId,
                 car,
                 requestedDateTime
         );
@@ -70,6 +71,8 @@ public class TestDriveService {
 
     public List<TestDriveRequest> getAllRequests() {
 
+        authorizationService.checkRole(UserRole.MANAGER, UserRole.ADMIN);
+
         return testDriveRequestRepository.findAll()
                 .stream()
                 .map(testDriveRequestMapper::toDomain)
@@ -77,6 +80,8 @@ public class TestDriveService {
     }
 
     public void addCarToTestDriveList(UUID carId) {
+
+        authorizationService.checkRole(UserRole.WAREHOUSE_ADMIN, UserRole.ADMIN);
 
         CarEntity entity = carRepository.findById(carId)
                 .orElseThrow(() -> new EntityNotFoundException("Car not found"));
@@ -88,6 +93,8 @@ public class TestDriveService {
     }
 
     public void removeCarFromTestDriveList(UUID carId) {
+
+        authorizationService.checkRole(UserRole.WAREHOUSE_ADMIN, UserRole.ADMIN);
 
         CarEntity entity = carRepository.findById(carId)
                 .orElseThrow(() -> new EntityNotFoundException("Car not found"));

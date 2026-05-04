@@ -19,7 +19,11 @@ public class CarConfigurationService {
 
     private final CarConfigurationModelMapper mapper;
 
+    private final AuthorizationService authorizationService;
+
     public List<CarConfigurationModel> getAllModels() {
+
+        authorizationService.checkAuthenticated();
 
         return repository.findAll().stream()
                 .map(mapper::toDomain)
@@ -28,6 +32,8 @@ public class CarConfigurationService {
 
     public CarConfigurationModel getModel(String name) {
 
+        authorizationService.checkAuthenticated();
+
         return repository.findByCarModelName(name)
                 .map(mapper::toDomain)
                 .orElseThrow(() -> new EntityNotFoundException("Car model not found: " + name));
@@ -35,10 +41,14 @@ public class CarConfigurationService {
 
     public CarConfiguration createConfiguration(CarConfigurationModel model) {
 
+        authorizationService.checkAuthenticated();
+
         return new CarConfiguration(model);
     }
 
     public void selectOptions(CarConfiguration configuration, ComponentOption option) {
+
+        authorizationService.checkAuthenticated();
 
         configuration.selectOption(option);
     }

@@ -6,11 +6,13 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.example.application.service.TestDriveService;
-import org.example.domain.user.User;
-import org.example.domain.user.UserRole;
+import org.example.presentation.config.security.CurrentUserService;
 import org.example.presentation.dto.TestDriveRequestCreateDto;
 import org.example.presentation.dto.TestDriveRequestResponseDto;
 import org.example.presentation.mapper.TestDriveRequestDtoMapper;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,53 +25,59 @@ import java.util.UUID;
 public class TestDriveController {
 
     private final TestDriveService testDriveService;
+    private final CurrentUserService currentUserService;
     private final TestDriveRequestDtoMapper testDriveRequestDtoMapper;
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @PostMapping("/{carId}")
     @Operation(summary = "Добавить автомобиль в тест-драйв")
-    public void addCar(@PathVariable UUID carId) {
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Автомобиль добавлен"),
+            @ApiResponse(responseCode = "400", description = "Ошибка данных")
+    })
+    public ResponseEntity<Void> addCar(@PathVariable UUID carId) {
 
         testDriveService.addCarToTestDriveList(carId);
+        return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
+    @PreAuthorize("hasAnyRole('WAREHOUSE_ADMIN', 'ADMIN')")
     @DeleteMapping("/{carId}")
     @Operation(summary = "Убрать автомобиль из тест-драйва")
-    public void deleteCar(@PathVariable UUID carId) {
+    public ResponseEntity<Void> deleteCar(@PathVariable UUID carId) {
 
         testDriveService.removeCarFromTestDriveList(carId);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     @GetMapping("/requests")
     @Operation(summary = "Получить все заявки автомобилей на тест-драйв")
     @ApiResponse(responseCode = "200", description = "Список заявок")
-    public List<TestDriveRequestResponseDto> getAllRequests() {
+    public ResponseEntity<List<TestDriveRequestResponseDto>> getAllRequests() {
 
-        return testDriveService.getAllRequests()
+        return new ResponseEntity<>(testDriveService.getAllRequests()
                 .stream()
                 .map(testDriveRequestDtoMapper::toDto)
-                .toList();
+                .toList(), HttpStatus.OK);
     }
 
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @PostMapping("/requests")
     @Operation(summary = "Создать заявку на тест-драйв")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Заявка создана"),
+            @ApiResponse(responseCode = "201", description = "Заявка создана"),
             @ApiResponse(responseCode = "400", description = "Ошибка данных")
     })
-    public TestDriveRequestResponseDto createRequest(@RequestBody TestDriveRequestCreateDto dto) {
+    public ResponseEntity<TestDriveRequestResponseDto> createRequest(@RequestBody TestDriveRequestCreateDto dto) {
+        String ownerId = currentUserService.getCurrentUserId();
 
-        User client = new User(
-                dto.getClientId(),
-                "test-user",
-                UserRole.CLIENT
-        );
-
-        return testDriveRequestDtoMapper.toDto(
+        return new ResponseEntity<>(testDriveRequestDtoMapper.toDto(
                 testDriveService.createRequest(
-                        client,
+                        ownerId,
                         dto.getCarId(),
                         dto.getRequestedDataTime()
                 )
-        );
+        ), HttpStatus.OK);
     }
 }

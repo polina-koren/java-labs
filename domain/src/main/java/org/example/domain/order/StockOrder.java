@@ -1,7 +1,6 @@
 package org.example.domain.order;
 
 import org.example.domain.car.Car;
-import org.example.domain.user.User;
 
 import java.util.UUID;
 import lombok.Getter;
@@ -12,8 +11,8 @@ public class StockOrder extends Order {
     private final Car car;
     private StockOrderStatus status;
 
-    public StockOrder(UUID id, User client, Car car) {
-        super(id, client);
+    public StockOrder(UUID id, String ownerId, Car car) {
+        super(id, ownerId);
 
         if (car == null) {
             throw new IllegalArgumentException("Car cannot be null");
@@ -24,8 +23,8 @@ public class StockOrder extends Order {
     }
 
     @Override
-    public void assignManager(User manager) {
-        super.assignManager(manager);
+    public void assignManager(String managerId) {
+        super.assignManager(managerId);
         this.status = StockOrderStatus.APPROVED_BY_MANAGER;
     }
 

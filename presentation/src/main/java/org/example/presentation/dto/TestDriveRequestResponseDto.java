@@ -11,7 +11,7 @@ import java.util.UUID;
 public class TestDriveRequestResponseDto {
 
     private UUID id;
-    private UUID clientId;
+    private String ownerId;
     private  UUID carId;
     private LocalDateTime requestedDateTime;
 }

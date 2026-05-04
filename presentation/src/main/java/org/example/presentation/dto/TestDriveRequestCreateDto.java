@@ -10,7 +10,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class TestDriveRequestCreateDto {
 
-    private UUID clientId;
     private UUID carId;
     private LocalDateTime requestedDataTime;
 }

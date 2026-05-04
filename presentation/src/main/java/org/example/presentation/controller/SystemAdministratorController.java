@@ -2,6 +2,7 @@ package org.example.presentation.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.example.application.service.SystemAdministratorService;
@@ -10,11 +11,15 @@ import org.example.domain.order.Order;
 import org.example.domain.testdrive.TestDriveRequest;
 import org.example.presentation.dto.CarResponseDto;
 import org.example.presentation.mapper.CarDtoMapper;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
 
+@PreAuthorize("hasRole('ADMIN')")
 @RestController
 @RequestMapping("/api/system-administrator")
 @RequiredArgsConstructor
@@ -25,109 +30,111 @@ public class SystemAdministratorController {
 
     private final CarDtoMapper carMapper;
 
-    @GetMapping("/users")
-    @Operation(summary = "Получить всех пользователей")
-    @ApiResponse(responseCode = "200", description = "Список пользователей")
-    public List<?> getAllUsers() {
-
-        return adminService.getAllUsers();
-    }
-
-    @PostMapping("/users")
-    @Operation(summary = "Создать пользователя")
-    public void saveUser(@RequestBody Object user) {
-
-        adminService.saveUser((org.example.domain.user.User) user);
-    }
-
-    @DeleteMapping("/users/{id}")
-    @Operation(summary = "Удалить пользователя")
-    public void deleteUser(@PathVariable UUID id) {
-
-        adminService.deleteUser(id);
-    }
-
     @GetMapping("/cars")
     @Operation(summary = "Получить все машины")
-    public List<CarResponseDto> getAllCars() {
+    public ResponseEntity<List<CarResponseDto>> getAllCars() {
 
-        return adminService.getAllCars()
+        return new ResponseEntity<>(adminService.getAllCars()
                 .stream()
                 .map(carMapper::toDto)
-                .toList();
+                .toList(), HttpStatus.OK);
     }
 
     @PostMapping("/cars")
     @Operation(summary = "Добавить машину")
-    public Car saveCar(@RequestBody Car car) {
-        return adminService.saveCar(car);
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Машина добавлена"),
+            @ApiResponse(responseCode = "400", description = "Недоступная операция")
+    })
+    public ResponseEntity<Car> saveCar(@RequestBody Car car) {
+
+        return new ResponseEntity<>(adminService.saveCar(car), HttpStatus.CREATED);
     }
 
     @DeleteMapping("/cars/{id}")
     @Operation(summary = "Удалить машину")
-    public void deleteCar(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteCar(@PathVariable UUID id) {
 
         adminService.deleteCar(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @GetMapping("/parts")
     @Operation(summary = "Получить все запчасти")
-    public List<?> getAllParts() {
+    public ResponseEntity<List<?>> getAllParts() {
 
-        return adminService.getAllParts();
+        return new ResponseEntity<>(adminService.getAllParts(), HttpStatus.OK);
     }
 
     @PostMapping("/parts")
     @Operation(summary = "Добавить запчасть")
-    public void savePart(@RequestBody Object part) {
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Запчасть добавлена"),
+            @ApiResponse(responseCode = "400", description = "Операция недоступна")
+    })
+    public ResponseEntity<Void> savePart(@RequestBody Object part) {
 
         adminService.savePart((org.example.domain.part.Part) part);
+        return new ResponseEntity<>(HttpStatus.CREATED);
     }
 
     @DeleteMapping("/parts/{id}")
     @Operation(summary = "Удалить запчасть")
-    public void deletePart(@PathVariable UUID id) {
+    public ResponseEntity<Void> deletePart(@PathVariable UUID id) {
 
         adminService.deletePart(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @GetMapping("/orders")
     @Operation(summary = "Получить все заказы")
-    public List<?> getAllOrders() {
+    public ResponseEntity<List<?>> getAllOrders() {
 
-        return adminService.getAllOrders();
+        return new ResponseEntity<>(adminService.getAllOrders(), HttpStatus.OK);
     }
 
     @PostMapping("/orders")
     @Operation(summary = "Создать заказ")
-    public Order saveOrder(@RequestBody Order order) {
-        return adminService.saveOrder(order);
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Заказ создан"),
+            @ApiResponse(responseCode = "400", description = "Ошибка данных")
+    })
+    public ResponseEntity<Order> saveOrder(@RequestBody Order order) {
+
+        return new ResponseEntity<>(adminService.saveOrder(order), HttpStatus.CREATED);
     }
 
     @DeleteMapping("/orders/{id}")
     @Operation(summary = "Удалить заказ")
-    public void deleteOrder(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteOrder(@PathVariable UUID id) {
 
         adminService.deleteOrder(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 
     @GetMapping("/test-drive-requests")
     @Operation(summary = "Получить все заявки на тест-драйв")
-    public List<?> getAllTestDriveRequests() {
+    public ResponseEntity<List<?>> getAllTestDriveRequests() {
 
-        return adminService.getAllTestDriveRequests();
+        return new ResponseEntity<>(adminService.getAllTestDriveRequests(), HttpStatus.OK);
     }
 
     @PostMapping("/test-drive-requests")
     @Operation(summary = "Создать заявку на тест-драйв")
-    public TestDriveRequest saveTestDriveRequest(@RequestBody TestDriveRequest request) {
-        return adminService.saveTestDriveRequest(request);
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Заявка создана"),
+            @ApiResponse(responseCode = "400", description = "Ошибка данных")
+    })
+    public ResponseEntity<TestDriveRequest> saveTestDriveRequest(@RequestBody TestDriveRequest request) {
+
+        return new ResponseEntity<>(adminService.saveTestDriveRequest(request), HttpStatus.CREATED);
     }
 
     @DeleteMapping("/test-drive-requests/{id}")
     @Operation(summary = "Удалить заявку на тест-драйв")
-    public void deleteTestDriveRequest(@PathVariable UUID id) {
+    public ResponseEntity<Void> deleteTestDriveRequest(@PathVariable UUID id) {
 
         adminService.deleteTestDriveRequest(id);
+        return new ResponseEntity<>(HttpStatus.NO_CONTENT);
     }
 }
