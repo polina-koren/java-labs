@@ -1,0 +1,58 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-test-drive
+      author: you
+      changes:
+        - createTable:
+            tableName: test_drive_requests
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: owner_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: car_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: requested_date_time
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: removed
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+        - createIndex:
+            tableName: test_drive_requests
+            indexName: idx_test_drive_requests_owner_id
+            columns:
+              - column:
+                  name: owner_id

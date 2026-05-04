@@ -1,0 +1,63 @@
+package org.example.domain.order;
+
+import java.util.UUID;
+import lombok.Getter;
+
+@Getter
+public class StockOrder extends Order {
+
+    private final UUID carId;
+    private StockOrderStatus status;
+
+    public StockOrder(UUID id, String ownerId, UUID carId) {
+        super(id, ownerId);
+
+        if (carId == null) {
+            throw new IllegalArgumentException("Car cannot be null");
+        }
+
+        this.carId = carId;
+        this.status = StockOrderStatus.CREATED;
+    }
+
+    @Override
+    public void assignManager(String managerId) {
+        super.assignManager(managerId);
+        this.status = StockOrderStatus.APPROVED_BY_MANAGER;
+    }
+
+    public void moveToAwaitingPayment() {
+        if (status != StockOrderStatus.APPROVED_BY_MANAGER) {
+            throw new IllegalStateException("Stock order cannot move to awaiting payment");
+        }
+        status = StockOrderStatus.AWAITING_PAYMENT;
+    }
+
+    public void pay() {
+        if (status != StockOrderStatus.AWAITING_PAYMENT) {
+            throw new IllegalStateException("Stock order cannot be paid");
+        }
+        status = StockOrderStatus.PAID;
+    }
+
+    public void markReadyForDelivery() {
+        if (status != StockOrderStatus.PAID) {
+            throw new IllegalStateException("Stock order cannot be marked ready for delivery");
+        }
+        status = StockOrderStatus.READY_FOR_DELIVERY;
+    }
+
+    public void complete() {
+        if (status != StockOrderStatus.READY_FOR_DELIVERY) {
+            throw new IllegalStateException("Stock order cannot be completed");
+        }
+        status = StockOrderStatus.COMPLETED;
+    }
+
+    public void cancel() {
+        if (status == StockOrderStatus.COMPLETED) {
+            throw new IllegalStateException("Completed stock order cannot be cancelled");
+        }
+        status = StockOrderStatus.CANCELLED;
+    }
+}

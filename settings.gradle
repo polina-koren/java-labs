@@ -1,7 +1,13 @@
 rootProject.name = 'java-template'
 
-include 'domain'
-include 'application'
-include 'contracts'
-include 'infrastructure'
-include 'presentation'
+include ':common-contracts'
+
+include 'order-service:domain'
+include 'order-service:application'
+include 'order-service:infrastructure'
+include 'order-service:presentation'
+
+include 'storage-service:domain'
+include 'storage-service:application'
+include 'storage-service:infrastructure'
+include 'storage-service:presentation'

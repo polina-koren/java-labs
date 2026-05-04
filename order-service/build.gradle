@@ -1,0 +1,5 @@
+description = 'Order Service'
+
+subprojects {
+    group = 'org.example.orderservice'
+}

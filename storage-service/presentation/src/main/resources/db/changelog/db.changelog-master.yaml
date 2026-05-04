@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/V1__create_brands.yaml
+
+  - include:
+      file: db/changelog/V2__create_car_models.yaml
+
+  - include:
+      file: db/changelog/V3__create_cars.yaml
+
+  - include:
+      file: db/changelog/V4__seed_data.yaml
+
+  - include:
+      file: db/changelog/V5__create_parts.yaml
+
+  - include:
+      file: db/changelog/V6__create_component_options.yaml
+
+  - include:
+      file: db/changelog/V7__create_car_configuration_models.yaml
+
+  - include:
+      file: db/changelog/V8__create_required_types.yaml
+
+  - include:
+      file: db/changelog/V9__create_config_model_options.yaml
+
+  - include:
+      file: db/changelog/V10__create_assembly_orders.yaml
+
+  - include:
+      file: db/changelog/V11__create_assembly_order_required_components.yaml
