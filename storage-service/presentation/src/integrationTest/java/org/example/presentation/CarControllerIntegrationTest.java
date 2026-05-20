@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -43,10 +44,19 @@ public class CarControllerIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private JpaBrandRepository brandRepository;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     private UUID savedCarId;
 
     @BeforeEach
     void setUp() {
+        jdbcTemplate.execute("DELETE FROM car_configuration_model_options");
+        jdbcTemplate.execute("DELETE FROM car_configuration_model_required_types");
+        jdbcTemplate.execute("DELETE FROM component_option_compatible_models");
+        jdbcTemplate.execute("DELETE FROM part_compatible_models");
+        jdbcTemplate.execute("DELETE FROM car_configuration_models");
+
         carRepository.deleteAll();
         carModelRepository.deleteAll();
         brandRepository.deleteAll();

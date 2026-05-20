@@ -14,7 +14,7 @@ public class OutboxPublisherService {
     private final OutboxEventPublishingService outboxEventPublishingService;
 
     public void publishPendingEvents() {
-        outboxEventRepository.findTop50ByStatusOrderByCreatedAtAsc(OutboxEventStatus.NEW)
+        outboxEventRepository.findTop20ByStatusOrderByCreatedAtAsc(OutboxEventStatus.NEW)
                 .forEach(event -> outboxEventPublishingService.publishEvent(event.getId()));
     }
 }

@@ -16,3 +16,6 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/V6__create_outbox_events.yaml
+
+  - include:
+      file: db/changelog/V7__create_processed_messages.yaml
