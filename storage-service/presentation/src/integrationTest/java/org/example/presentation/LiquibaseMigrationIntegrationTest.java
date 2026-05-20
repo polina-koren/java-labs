@@ -45,7 +45,6 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
             assertThat(tableExists(connection, "custom_orders")).isFalse();
             assertThat(tableExists(connection, "custom_order_selected_options")).isFalse();
             assertThat(tableExists(connection, "test_drive_requests")).isFalse();
-            assertThat(tableExists(connection, "outbox_events")).isFalse();
         }
     }
 
@@ -73,6 +72,31 @@ public class LiquibaseMigrationIntegrationTest extends AbstractIntegrationTest {
 
             assertThat(hasForeignKeyToTable(connection, "assembly_order_required_components", "assembly_orders")).isTrue();
             assertThat(hasForeignKeyToTable(connection, "assembly_order_required_components", "component_options")).isTrue();
+        }
+    }
+
+    @Test
+    void shouldCreateStorageOutboxEventsTableForReliableEventPublishing() throws Exception {
+        try (Connection connection = dataSource.getConnection()) {
+            assertThat(tableExists(connection, "outbox_events")).isTrue();
+
+            assertThat(columnExists(connection, "outbox_events", "id")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "aggregate_id")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "aggregate_type")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "event_type")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "payload")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "trace_id")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "status")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "created_at")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "published_at")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "retry_count")).isTrue();
+            assertThat(columnExists(connection, "outbox_events", "error_message")).isTrue();
+        }
+    }
+
+    private boolean columnExists(Connection connection, String tableName, String columnName) throws Exception {
+        try (ResultSet rs = connection.getMetaData().getColumns(null, null, tableName, columnName)) {
+            return rs.next();
         }
     }
 
