@@ -35,6 +35,8 @@ dependencies {
     testImplementation 'org.springframework.boot:spring-boot-testcontainers'
 
     implementation 'org.springframework.boot:spring-boot-starter-amqp:3.2.5'
+
+    implementation 'net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE'
 }
 
 configurations {
