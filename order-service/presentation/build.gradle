@@ -37,6 +37,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-amqp:3.2.5'
 
     implementation 'net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE'
+
+    testImplementation 'net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE'
+    testImplementation 'io.grpc:grpc-testing:1.61.0'
 }
 
 configurations {
@@ -86,4 +89,9 @@ jar {
 
 springBoot {
     mainClass = 'org.example.presentation.PresentationApplication'
+}
+
+test {
+    forkEvery = 1
+    maxParallelForks = 1
 }

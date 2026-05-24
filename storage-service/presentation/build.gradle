@@ -39,6 +39,8 @@ dependencies {
     testImplementation "org.testcontainers:rabbitmq"
 
     implementation 'net.devh:grpc-server-spring-boot-starter:3.1.0.RELEASE'
+
+    testImplementation 'net.devh:grpc-client-spring-boot-starter:3.1.0.RELEASE'
 }
 
 configurations {

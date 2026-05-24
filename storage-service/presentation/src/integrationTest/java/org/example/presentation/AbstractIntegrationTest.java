@@ -2,9 +2,11 @@ package org.example.presentation;
 
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.TestPropertySource;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Container;
 
+@TestPropertySource(properties = { "grpc.server.port=0" })
 public abstract class AbstractIntegrationTest {
 
     @Container

@@ -6,7 +6,7 @@ import org.example.domain.model.CarConfiguration;
 import org.example.domain.model.CarConfigurationModel;
 import org.example.domain.model.ComponentOption;
 import org.example.infrastructure.mapper.CarConfigurationModelMapper;
-import org.example.infrastructure.repository.JpaCarConfigurationModelReporitory;
+import org.example.infrastructure.repository.JpaCarConfigurationModelRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -15,7 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CarConfigurationService {
 
-    private final JpaCarConfigurationModelReporitory repository;
+    private final JpaCarConfigurationModelRepository repository;
 
     private final CarConfigurationModelMapper mapper;
 
