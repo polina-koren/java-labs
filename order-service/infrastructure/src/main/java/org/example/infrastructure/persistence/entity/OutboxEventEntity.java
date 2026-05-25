@@ -12,7 +12,7 @@ import java.util.UUID;
 @Setter
 @Entity
 @Table(name = "outbox_events")
-public class OutboxEventEntity extends BaseEntity {
+public class OutboxEventEntity {
 
     @Id
     private UUID id;

@@ -1,6 +1,8 @@
 package org.example.application.service;
 
 import lombok.RequiredArgsConstructor;
+import org.example.contracts.order.OrderApprovedEvent;
+import org.example.contracts.order.OrderRejectedEvent;
 import org.example.contracts.order.OrderSentForApprovalEvent;
 import org.example.contracts.order.OrderType;
 import org.example.domain.assembly.AssemblyOrder;
@@ -27,6 +29,8 @@ public class AssemblyOrderService {
     private final AssemblyOrderMapper assemblyOrderMapper;
 
     private final AuthorizationService authorizationService;
+
+    private final OutboxService outboxService;
 
     @Transactional
     public AssemblyOrder create(
@@ -91,18 +95,32 @@ public class AssemblyOrderService {
         AssemblyOrderEntity entity = assemblyOrderRepository.findByIdAndRemovedFalse(id)
                 .orElseThrow(() -> new EntityNotFoundException("Assembly order not found"));
 
-        assemblyOrderMapper.updateEntity(
-                entity,
-                carId,
-                carModelId,
-                requiredComponentIds,
-                warehouseEmployeeId,
-                status
+        AssemblyOrder oldOrder = assemblyOrderMapper.toDomain(entity);
+
+        AssemblyOrder updatedOrder = new AssemblyOrder(
+                oldOrder.getId(),
+                oldOrder.getSourceOrderId(),
+                oldOrder.getSourceOrderType(),
+
+                carId != null ? carId : oldOrder.getCarId(),
+                carModelId != null ? carModelId : oldOrder.getCarModelId(),
+                requiredComponentIds != null ? requiredComponentIds : oldOrder.getRequiredComponentIds(),
+                warehouseEmployeeId != null ? warehouseEmployeeId : oldOrder.getWarehouseEmployeeId(),
+                status != null ? status : oldOrder.getStatus(),
+
+                oldOrder.getCreatedAt(),
+                null,
+                oldOrder.isRemoved()
         );
 
-        AssemblyOrderEntity saved = assemblyOrderRepository.save(entity);
+        AssemblyOrderEntity savedEntity =
+                assemblyOrderRepository.save(assemblyOrderMapper.toEntity(updatedOrder));
 
-        return assemblyOrderMapper.toDomain(saved);
+        AssemblyOrder savedOrder = assemblyOrderMapper.toDomain(savedEntity);
+
+        publishResultEventIfNeeded(savedOrder);
+
+        return savedOrder;
     }
 
     @Transactional
@@ -116,15 +134,29 @@ public class AssemblyOrderService {
         assemblyOrderRepository.save(entity);
     }
 
+    @Transactional
     public AssemblyOrder createFromOrderSentForApprovalEvent(OrderSentForApprovalEvent event) {
-        return create(
+
+        SourceOrderType sourceOrderType = toSourceOrderType(event.getOrderType());
+
+        AssemblyOrder order = new AssemblyOrder(
+                UUID.randomUUID(),
                 event.getOrderId(),
-                toSourceOrderType(event.getOrderType()),
+                sourceOrderType,
                 event.getCarId(),
                 event.getConfigurationModelId(),
                 event.getSelectedOptionIds(),
-                null
+                null,
+                AssemblyOrderStatus.CREATED,
+                null,
+                null,
+                false
         );
+
+        AssemblyOrderEntity saved =
+                assemblyOrderRepository.save(assemblyOrderMapper.toEntity(order));
+
+        return assemblyOrderMapper.toDomain(saved);
     }
 
     private SourceOrderType toSourceOrderType(OrderType orderType) {
@@ -136,5 +168,44 @@ public class AssemblyOrderService {
             case STOCK -> SourceOrderType.STOCK;
             case CUSTOM -> SourceOrderType.CUSTOM;
         };
+    }
+
+    private void publishResultEventIfNeeded(AssemblyOrder order) {
+        String traceId = UUID.randomUUID().toString();
+
+        if (order.getStatus() == AssemblyOrderStatus.ASSEMBLED) {
+            OrderApprovedEvent event = new OrderApprovedEvent(
+                    UUID.randomUUID(),
+                    order.getSourceOrderId(),
+                    order.getId(),
+                    traceId
+            );
+
+            outboxService.saveEvent(
+                    order.getId(),
+                    "ASSEMBLY_ORDER",
+                    "OrderApproved",
+                    event,
+                    traceId
+            );
+        }
+
+        if (order.getStatus() == AssemblyOrderStatus.FAIL) {
+            OrderRejectedEvent event = new OrderRejectedEvent(
+                    UUID.randomUUID(),
+                    order.getSourceOrderId(),
+                    order.getId(),
+                    "Assembly failed",
+                    traceId
+            );
+
+            outboxService.saveEvent(
+                    order.getId(),
+                    "ASSEMBLY_ORDER",
+                    "OrderRejected",
+                    event,
+                    traceId
+            );
+        }
     }
 }

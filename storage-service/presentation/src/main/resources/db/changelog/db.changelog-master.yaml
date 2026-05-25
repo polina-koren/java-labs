@@ -31,3 +31,12 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/V11__create_assembly_order_required_components.yaml
+
+  - include:
+      file: db/changelog/V12_seed_bmw_x5_configuration.yaml
+
+  - include:
+      file: db/changelog/V13__create_outbox_events.yaml
+
+  - include:
+      file: db/changelog/V14__create_processed_messages.yaml

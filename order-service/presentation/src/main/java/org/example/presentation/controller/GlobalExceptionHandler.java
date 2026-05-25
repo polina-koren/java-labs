@@ -1,6 +1,7 @@
 package org.example.presentation.controller;
 
 import io.swagger.v3.oas.annotations.Hidden;
+import org.example.domain.exception.CarInventoryUnavailableException;
 import org.example.domain.exception.DomainValidationException;
 import org.example.domain.exception.EntityNotFoundException;
 import org.example.domain.exception.IncompatibleComponentException;
@@ -75,6 +76,17 @@ public class GlobalExceptionHandler {
                 "status", HttpStatus.INTERNAL_SERVER_ERROR.value(),
                 "error", "Internal Server Error",
                 "message", ex.getMessage()
+        );
+    }
+
+    @ExceptionHandler(CarInventoryUnavailableException.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    public Map<String, String> handleCarInventoryUnavailable(
+            CarInventoryUnavailableException ex
+    ) {
+        return Map.of(
+                "error",
+                ex.getMessage()
         );
     }
 }

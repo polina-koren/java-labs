@@ -32,8 +32,22 @@ spring:
     username: guest
     password: guest
 
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000
+          multiplier: 2
+          max-interval: 5000
+        default-requeue-rejected: false
+
 server:
   port: 8082
+
+grpc:
+  server:
+    port: 9091
 
 springdoc:
   swagger-ui:

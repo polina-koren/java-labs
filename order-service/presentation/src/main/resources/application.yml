@@ -26,6 +26,16 @@ spring:
     username: guest
     password: guest
 
+    listener:
+      simple:
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000
+          multiplier: 2
+          max-interval: 5000
+        default-requeue-rejected: false
+
   security:
     oauth2:
       resourceserver:
@@ -34,6 +44,12 @@ spring:
 
 server:
   port: 8080
+
+grpc:
+  client:
+    storage-service:
+      address: static://localhost:9091
+      negotiationType: plaintext
 
 logging:
   level:

@@ -3,9 +3,7 @@ package org.example.presentation;
 import org.example.infrastructure.entity.BrandEntity;
 import org.example.infrastructure.entity.CarEntity;
 import org.example.infrastructure.entity.CarModelEntity;
-import org.example.infrastructure.repository.JpaBrandRepository;
-import org.example.infrastructure.repository.JpaCarModelRepository;
-import org.example.infrastructure.repository.JpaCarRepository;
+import org.example.infrastructure.repository.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -30,9 +28,17 @@ public class JpaCarRepositoryIntegrationTest extends AbstractIntegrationTest {
     @Autowired
     private JpaCarModelRepository carModelRepository;
 
+    @Autowired
+    private JpaComponentOptionRepository componentOptionRepository;
+
+    @Autowired
+    private JpaCarConfigurationModelRepository carConfigurationModelRepository;
+
     @Test
     void shouldSaveAndFindCar() {
+        carConfigurationModelRepository.deleteAll();
         carRepository.deleteAll();
+        componentOptionRepository.deleteAll();
         carModelRepository.deleteAll();
         brandRepository.deleteAll();
 

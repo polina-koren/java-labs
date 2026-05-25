@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public interface JpaCarConfigurationModelReporitory extends JpaRepository<CarConfigurationModelEntity, UUID> {
+public interface JpaCarConfigurationModelRepository extends JpaRepository<CarConfigurationModelEntity, UUID> {
 
     Optional<CarConfigurationModelEntity> findByCarModelName(String name);
 }

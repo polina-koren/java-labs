@@ -279,4 +279,48 @@ public class OrderService {
         }
         return customOrder;
     }
+
+    @Transactional
+    public void approveAfterAssembly(UUID orderId) {
+        OrderEntity entity = orderRepository.findById(orderId)
+                .orElseThrow(() -> new EntityNotFoundException("Order not found"));
+
+        Order order = orderMapper.toDomain(entity);
+
+        if (order instanceof StockOrder stockOrder) {
+            stockOrder.markReadyForDelivery();
+            orderRepository.save(orderMapper.toEntity(stockOrder));
+            return;
+        }
+
+        if (order instanceof CustomOrder customOrder) {
+            customOrder.markReadyForDelivery();
+            orderRepository.save(orderMapper.toEntity(customOrder));
+            return;
+        }
+
+        throw new IllegalStateException("Unknown order type");
+    }
+
+    @Transactional
+    public void rejectAfterAssembly(UUID orderId) {
+        OrderEntity entity = orderRepository.findById(orderId)
+                .orElseThrow(() -> new EntityNotFoundException("Order not found"));
+
+        Order order = orderMapper.toDomain(entity);
+
+        if (order instanceof StockOrder stockOrder) {
+            stockOrder.cancel();
+            orderRepository.save(orderMapper.toEntity(stockOrder));
+            return;
+        }
+
+        if (order instanceof CustomOrder customOrder) {
+            customOrder.cancel();
+            orderRepository.save(orderMapper.toEntity(customOrder));
+            return;
+        }
+
+        throw new IllegalStateException("Unknown order type");
+    }
 }

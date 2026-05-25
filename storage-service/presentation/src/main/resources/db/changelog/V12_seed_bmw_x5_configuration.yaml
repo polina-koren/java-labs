@@ -1,0 +1,128 @@
+databaseChangeLog:
+  - changeSet:
+      id: V12-seed-bmw-x5-configuration
+      author: you
+      context: demo
+      changes:
+        - sql:
+            splitStatements: true
+            stripComments: true
+            sql: |
+              INSERT INTO brands (
+                  id,
+                  created_at,
+                  updated_at,
+                  removed,
+                  name
+              ) VALUES (
+                  '10000000-0000-0000-0000-000000000001',
+                  CURRENT_TIMESTAMP,
+                  CURRENT_TIMESTAMP,
+                  false,
+                  'BMW'
+              )
+              ON CONFLICT DO NOTHING;
+
+              INSERT INTO car_models (
+                  id,
+                  created_at,
+                  updated_at,
+                  removed,
+                  brand_id,
+                  name,
+                  body_type,
+                  fuel_type,
+                  engine_power,
+                  engine_volume,
+                  transmission_type,
+                  drive_type,
+                  base_price
+              ) VALUES (
+                  '10000000-0000-0000-0000-000000000002',
+                  CURRENT_TIMESTAMP,
+                  CURRENT_TIMESTAMP,
+                  false,
+                  (SELECT id FROM brands WHERE name = 'BMW' LIMIT 1),
+                  'X5',
+                  'SUV',
+                  'Petrol',
+                  300,
+                  3.0,
+                  'Automatic',
+                  'AWD',
+                  6000000
+              )
+              ON CONFLICT DO NOTHING;
+
+              INSERT INTO component_options (
+                  id,
+                  created_at,
+                  updated_at,
+                  removed,
+                  type,
+                  name,
+                  price_delta
+              ) VALUES
+                  ('10000000-0000-0000-0000-000000000101', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 'WHEELS', '20 inch wheels', 100000),
+                  ('10000000-0000-0000-0000-000000000102', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 'TRANSMISSION', 'Automatic transmission', 150000),
+                  ('10000000-0000-0000-0000-000000000103', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 'STEERING', 'Heated steering wheel', 25000),
+                  ('10000000-0000-0000-0000-000000000104', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 'INTERIOR', 'Leather interior', 200000),
+                  ('10000000-0000-0000-0000-000000000105', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 'ENGINE', '3.0 Turbo engine', 500000),
+                  ('10000000-0000-0000-0000-000000000106', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 'BODY', 'Sport body kit', 180000),
+                  ('10000000-0000-0000-0000-000000000107', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 'COLOR', 'Metallic black', 80000),
+                  ('10000000-0000-0000-0000-000000000108', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, false, 'ELECTRONICS', 'Parking assistant', 120000)
+              ON CONFLICT DO NOTHING;
+
+              INSERT INTO component_option_compatible_models (
+                  component_option_id,
+                  car_model_id
+              ) VALUES
+                  ('10000000-0000-0000-0000-000000000101', '10000000-0000-0000-0000-000000000002'),
+                  ('10000000-0000-0000-0000-000000000102', '10000000-0000-0000-0000-000000000002'),
+                  ('10000000-0000-0000-0000-000000000103', '10000000-0000-0000-0000-000000000002'),
+                  ('10000000-0000-0000-0000-000000000104', '10000000-0000-0000-0000-000000000002'),
+                  ('10000000-0000-0000-0000-000000000105', '10000000-0000-0000-0000-000000000002'),
+                  ('10000000-0000-0000-0000-000000000106', '10000000-0000-0000-0000-000000000002'),
+                  ('10000000-0000-0000-0000-000000000107', '10000000-0000-0000-0000-000000000002'),
+                  ('10000000-0000-0000-0000-000000000108', '10000000-0000-0000-0000-000000000002');
+
+              INSERT INTO car_configuration_models (
+                  id,
+                  created_at,
+                  updated_at,
+                  removed,
+                  car_model_id
+              ) VALUES (
+                  '10000000-0000-0000-0000-000000000201',
+                  CURRENT_TIMESTAMP,
+                  CURRENT_TIMESTAMP,
+                  false,
+                  '10000000-0000-0000-0000-000000000002'
+              )
+              ON CONFLICT DO NOTHING;
+
+              INSERT INTO car_configuration_model_required_types (
+                  configuration_model_id,
+                  component_type
+              ) VALUES
+                  ('10000000-0000-0000-0000-000000000201', 'WHEELS'),
+                  ('10000000-0000-0000-0000-000000000201', 'TRANSMISSION'),
+                  ('10000000-0000-0000-0000-000000000201', 'STEERING'),
+                  ('10000000-0000-0000-0000-000000000201', 'INTERIOR'),
+                  ('10000000-0000-0000-0000-000000000201', 'ENGINE'),
+                  ('10000000-0000-0000-0000-000000000201', 'BODY'),
+                  ('10000000-0000-0000-0000-000000000201', 'COLOR'),
+                  ('10000000-0000-0000-0000-000000000201', 'ELECTRONICS');
+
+              INSERT INTO car_configuration_model_options (
+                  configuration_model_id,
+                  component_option_id
+              ) VALUES
+                  ('10000000-0000-0000-0000-000000000201', '10000000-0000-0000-0000-000000000101'),
+                  ('10000000-0000-0000-0000-000000000201', '10000000-0000-0000-0000-000000000102'),
+                  ('10000000-0000-0000-0000-000000000201', '10000000-0000-0000-0000-000000000103'),
+                  ('10000000-0000-0000-0000-000000000201', '10000000-0000-0000-0000-000000000104'),
+                  ('10000000-0000-0000-0000-000000000201', '10000000-0000-0000-0000-000000000105'),
+                  ('10000000-0000-0000-0000-000000000201', '10000000-0000-0000-0000-000000000106'),
+                  ('10000000-0000-0000-0000-000000000201', '10000000-0000-0000-0000-000000000107'),
+                  ('10000000-0000-0000-0000-000000000201', '10000000-0000-0000-0000-000000000108');

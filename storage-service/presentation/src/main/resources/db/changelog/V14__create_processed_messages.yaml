@@ -1,0 +1,26 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-storage-processed-messages
+      author: you
+      changes:
+        - createTable:
+            tableName: processed_messages
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: event_type
+                  type: varchar(100)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: processed_at
+                  type: timestamp
+                  constraints:
+                    nullable: false

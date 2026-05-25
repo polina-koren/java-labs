@@ -1,0 +1,53 @@
+package org.example.application.messaging;
+
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.example.application.service.OrderService;
+import org.example.application.service.ProcessedMessageService;
+import org.example.contracts.messaging.RabbitMqNames;
+import org.example.contracts.order.OrderRejectedEvent;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class OrderRejectedListener {
+
+    private final OrderService orderService;
+
+    private final ProcessedMessageService processedMessageService;
+
+    private final ObjectMapper objectMapper;
+
+    @RabbitListener(queues = RabbitMqNames.ORDER_ORDER_REJECTED_QUEUE)
+    @Transactional
+    public void handle(String payload) throws JsonProcessingException {
+        log.info("Received OrderRejected payload: {}", payload);
+
+        OrderRejectedEvent event =
+                objectMapper.readValue(payload, OrderRejectedEvent.class);
+
+        if (processedMessageService.isProcessed(event.getEventId())) {
+            log.info(
+                    "OrderRejected already processed: eventId={}, orderId={}",
+                    event.getEventId(),
+                    event.getOrderId()
+            );
+            return;
+        }
+
+        orderService.rejectAfterAssembly(event.getOrderId());
+
+        processedMessageService.markProcessed(
+                event.getEventId(),
+                "OrderRejected"
+        );
+
+        log.info("Order {} marked as CANCELLED", event.getOrderId());
+    }
+}
